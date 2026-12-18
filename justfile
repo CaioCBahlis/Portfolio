@@ -3,6 +3,19 @@ set dotenv-load
 default:
     @just --list
 
+# Run everything in containers (site, API, Postgres) on http://localhost:8080
+all:
+    docker compose -f compose.yaml -f compose.local.yaml up -d --build --wait
+    @echo "Running on http://localhost:8080 (stop with: just down)"
+
+# Live-reload the site and the Go API together on http://localhost:4321
+[parallel]
+watch: dev watch-api
+
+# Live-reload the Go API only, on :8080
+watch-api:
+    cd api && go run github.com/air-verse/air@v1.68.0
+
 # Install dependencies
 install:
     npm install
@@ -19,11 +32,11 @@ api:
 test-api:
     cd api && go vet ./... && go test -race ./...
 
-# Build and start the site, API and Postgres containers
+# Same containers as on the server: no ports published, nginx reaches them
 up:
     docker compose up -d --build
 
-# Stop the containers (the database volume is kept)
+# Stop the containers started by `all` or `up` (the database volume is kept)
 down:
     docker compose down
 

@@ -1,0 +1,6 @@
+# Used by `just all`: opens the app on this machine only. The server runs
+# compose.yaml alone, which publishes no ports.
+services:
+  portfolio:
+    ports:
+      - "127.0.0.1:8080:8080"

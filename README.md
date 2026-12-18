@@ -21,9 +21,11 @@ container, the built site. It polls Spotify every 30 s for now playing and daily
 albums, so visitors never hit Spotify. Copy `.env.example` to `.env` first.
 
 ```sh
-just api         # API on http://localhost:8080; run `just dev` alongside it
+just watch       # site + Go API with live reload, on http://localhost:4321
+just all         # site + API + Postgres in containers, on http://localhost:8080
+just down        # stop the containers
 just test-api
-just up          # site + API + Postgres containers
+just up          # what the server runs: same containers, no published ports
 ```
 
 Spotify has no top-albums endpoint: the top 3 are the albums with the most songs in your top 50

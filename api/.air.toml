@@ -1,0 +1,15 @@
+# Live reload for the API, run by `just watch`
+root = "."
+tmp_dir = "tmp"
+
+[build]
+cmd = "go build -o ./tmp/api ."
+entrypoint = ["./tmp/api"]
+include_ext = ["go", "mod"]
+exclude_dir = ["tmp"]
+exclude_regex = ["_test\\.go$"]
+send_interrupt = true
+kill_delay = "1s"
+
+[misc]
+clean_on_exit = true
