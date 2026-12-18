@@ -1,0 +1,157 @@
+---
+/** "Exhibit A": the part of a notebook that is different for every project. */
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { isLink } from '../../lib/format';
+
+interface Props { p: CollectionEntry<'projects'>['data']; }
+const { p } = Astro.props;
+const titles: Record<string, string> = {
+  repl: 'THE INTERPRETER · RECORDED SESSION',
+  site: 'THE SITE',
+  rack: 'THE LAB',
+  chat: 'TALK TO IT',
+  tracklist: 'THE STANDARD BOOKLET',
+  gallery: 'PICTURES',
+  whiteboard: 'NOT BUILT YET',
+};
+---
+
+<div class="label"><span>EXHIBIT A · {titles[p.exhibit]}</span><span class="hide-sm">THIS PART IS DIFFERENT FOR EVERY PROJECT</span></div>
+
+{
+  p.exhibit === 'repl' && (
+    <div class="dark">
+      <div class="repl">
+        <div class="win">
+          <div class="chrome"><i /><i /><i /><span>{p.name.toLowerCase()} · recorded session</span><b>● REPLAY</b></div>
+          <div class="screen">
+            <pre class="ascii" aria-hidden="true">{` _  ______  __  __\n| |/ /___ \\|  \\/  |\n| ' /  __) | |\\/| |\n| . \\ / __/| |  | |\n|_|\\_\\_____|_|  |_|`}</pre>
+            <p class="dim">A recorded session. The live interpreter comes after launch.</p>
+            {p.session.map((s) => (
+              <>
+                <div><span class="pr">k2m› </span><span>{s.in}</span></div>
+                <div class="dim">{s.out}</div>
+              </>
+            ))}
+            <div><span class="pr">k2m› </span><span class="cur" aria-hidden="true" /></div>
+          </div>
+        </div>
+        {p.examples.length > 0 && (
+          <div>
+            <h5>TRY AN EXAMPLE</h5>
+            {p.examples.map((x) => <code class="ex">{x}</code>)}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+{
+  p.exhibit === 'site' && (
+    <div class="browser">
+      <div class="chrome light"><i /><i /><i /><span>{p.siteUrl ?? '[site]'}</span>{isLink(p.siteUrl) && <a href={p.siteUrl}>OPEN ↗</a>}</div>
+      <div class="preview">Live site preview (screenshot)</div>
+    </div>
+  )
+}
+
+{
+  p.exhibit === 'rack' && (
+    <div class="dark">
+      <h5>THE RACK · STATUS COMES FROM THE HOMELAB API AFTER LAUNCH</h5>
+      <ul class="rack">
+        {p.rack.map((r) => (
+          <li><span class="led" aria-hidden="true" /><strong>{r.name}</strong><span>{r.detail}</span></li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+{
+  p.exhibit === 'chat' && (
+    <div class="chat">
+      <h5>{p.name.toUpperCase()} · TRANSCRIPT</h5>
+      {p.chat.map((m) => <p class:list={['msg', m.from]}>{m.text}</p>)}
+    </div>
+  )
+}
+
+{
+  p.exhibit === 'tracklist' && (
+    <ol class="tracks">
+      {p.tracklist.map((t) => (
+        <li><span class="side">{t.side}</span><strong>{t.title}</strong><span>{t.text}</span></li>
+      ))}
+    </ol>
+  )
+}
+
+{
+  p.exhibit === 'gallery' && (
+    <div class="gallery">
+      {p.gallery.length > 0
+        ? p.gallery.map((g) => <Image src={g} alt="" widths={[360, 720]} sizes="(max-width: 760px) 45vw, 220px" />)
+        : Array.from({ length: 5 }, () => <span class="ph">Photo</span>)}
+    </div>
+  )
+}
+
+{
+  p.exhibit === 'whiteboard' && (
+    <div class="board">
+      <h5>ON THE WHITEBOARD</h5>
+      <ul>{p.whiteboard.map((w) => <li>{w}</li>)}</ul>
+      <a href="#contact" data-close>want to build it with me? →</a>
+    </div>
+  )
+}
+
+<style>
+  .label { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.2em; color: #5c5c5c; display: flex; justify-content: space-between; gap: 12px; }
+  h5 { margin: 0 0 12px; font-family: var(--f-mono); font-size: 12px; font-weight: 400; letter-spacing: 0.2em; color: var(--orange); }
+  .dark { background: #141414; color: #fff; padding: 26px; border: 2px solid #141414; box-shadow: 5px 6px 0 rgba(20, 20, 20, 0.3); }
+  .repl { display: grid; grid-template-columns: 1fr 240px; gap: 28px; }
+  .win { background: #0b0b0b; border: 2px solid #5c5c5c; }
+  .chrome { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: #2a2a2a; border-bottom: 2px solid #141414; font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.1em; color: #bdbdbd; }
+  .chrome i { width: 11px; height: 11px; border-radius: 50%; background: #5c5c5c; }
+  .chrome span { flex: 1; text-align: center; }
+  .chrome b { font-weight: 400; color: #141414; background: var(--orange); padding: 3px 8px; font-size: 11px; }
+  .chrome.light { background: #f4f4f2; color: #141414; border-bottom: 2px solid #141414; }
+  .chrome a { background: var(--orange); border: 2px solid #141414; padding: 2px 8px; }
+  .screen { padding: 20px 22px 24px; font-family: ui-monospace, 'JetBrains Mono', var(--f-mono); font-variant-ligatures: none; font-size: 15px; line-height: 1.7; min-height: 300px; overflow-x: auto; }
+  .screen p { margin: 0; }
+  .ascii { margin: 0 0 10px; color: var(--orange); font: inherit; line-height: 1.15; }
+  .pr { color: var(--orange); }
+  .dim { color: #bdbdbd; }
+  .cur { display: inline-block; width: 9px; height: 18px; background: var(--orange); vertical-align: middle; animation: blink 1s steps(1) infinite; }
+  .ex { display: block; font-family: ui-monospace, 'JetBrains Mono', var(--f-mono); font-size: 13px; color: #fff; border: 1.5px solid #5c5c5c; padding: 8px 10px; margin-bottom: 8px; }
+  .browser { border: 2px solid #141414; background: #fff; box-shadow: 5px 6px 0 rgba(20, 20, 20, 0.3); }
+  .preview, .ph { min-height: 280px; display: flex; align-items: center; justify-content: center; background: #e4e4e4; color: #5c5c5c; font-size: 13px; }
+  .rack { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .rack li { display: grid; grid-template-columns: 14px 160px 1fr; gap: 12px; align-items: center; border: 1.5px solid #3a3a3a; padding: 10px 14px; font-family: var(--f-mono); font-size: 13px; }
+  .led { width: 10px; height: 10px; border-radius: 50%; background: #5c5c5c; }
+  .chat { background: #fff; border: 2px solid #141414; padding: 22px; max-width: 560px; display: flex; flex-direction: column; gap: 10px; box-shadow: 5px 6px 0 rgba(20, 20, 20, 0.3); }
+  .chat h5 { color: #c43d06; }
+  .msg { margin: 0; padding: 10px 14px; max-width: 80%; border: 2px solid #141414; }
+  .msg.bot { background: #f4f4f2; align-self: flex-start; }
+  .msg.you { background: var(--orange); align-self: flex-end; }
+  .tracks { list-style: none; margin: 0; padding: 0; background: #fff; border: 2px solid #141414; }
+  .tracks li { display: grid; grid-template-columns: 48px 180px 1fr; gap: 12px; padding: 14px 18px; border-bottom: 1px dashed #bdbdbd; }
+  .side { font-family: var(--f-mono); color: #c43d06; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
+  .gallery :global(img) { width: 100%; height: auto; border: 2px solid #141414; }
+  .ph { min-height: 160px; border: 2px dashed #bdbdbd; }
+  .board { background: #fff; border: 2px solid #141414; padding: 24px; font-family: var(--f-hand); font-size: 26px; }
+  .board h5 { color: #c43d06; }
+  .board ul { margin: 0 0 12px; }
+  .board a { font-size: 24px; border-bottom: 2px solid var(--orange); }
+  @media (max-width: 760px) {
+    .repl { grid-template-columns: 1fr; }
+    .rack li, .tracks li { grid-template-columns: 1fr; gap: 2px; }
+    .hide-sm { display: none; }
+    .dark { padding: 14px; }
+  }
+</style>

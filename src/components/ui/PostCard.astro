@@ -1,0 +1,26 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { postDate } from '../../lib/format';
+
+interface Props { post: CollectionEntry<'blog'>; }
+const { post } = Astro.props;
+const d = post.data;
+---
+
+<a class="post" href={`/blog/${post.id}/`}>
+  <div class="ph">
+    {d.cover ? <Image src={d.cover} alt={d.coverAlt ?? ''} widths={[400, 800]} sizes="(max-width: 760px) 90vw, 320px" /> : <span>Post photo</span>}
+  </div>
+  <span class="date">{postDate(d.date)}{d.draft && ' · DRAFT'}</span>
+  <span class="title">{d.title}</span>
+</a>
+
+<style>
+  .post { display: flex; flex-direction: column; gap: 12px; text-decoration: none; }
+  .post:hover .title { text-decoration: underline; }
+  .ph { aspect-ratio: 16 / 10; background: #2b2b2b; border: 1px solid #3a3a3a; display: flex; align-items: center; justify-content: center; color: #bdbdbd; font-size: 13px; overflow: hidden; }
+  .ph :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .date { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.15em; color: var(--orange); }
+  .title { font-family: var(--f-display); font-size: 22px; font-weight: 700; line-height: 1.2; }
+</style>

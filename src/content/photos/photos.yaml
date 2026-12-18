@@ -1,0 +1,5 @@
+# One entry per polaroid. Put the image in src/assets/photos/ and give its file name.
+- { id: p1, caption: "[caption]", tilt: -3 }
+- { id: p2, caption: "[caption]", tilt: 2 }
+- { id: p3, caption: "[caption]", tilt: -1.5 }
+- { id: p4, caption: "[caption]", tilt: 3 }

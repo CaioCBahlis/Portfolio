@@ -1,0 +1,117 @@
+---
+import { Image } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import Nav from './Nav.astro';
+import portrait from '../assets/photos/caio2.jpg';
+
+const site = (await getEntry('site', 'site'))!.data;
+const cmds = site.heroCommands;
+const period = 4.5; // seconds each command stays on screen
+const win = 100 / cmds.length;
+const kf = `@keyframes tw{0%{width:0}${(win * 0.45).toFixed(2)}%,${(win * 0.8).toFixed(2)}%{width:calc(var(--n) * 1ch)}${(win * 0.95).toFixed(2)}%,100%{width:0}}`;
+const isLink = (s: string) => s && !s.startsWith('[');
+---
+
+<header id="home" class="s-black">
+  <Nav />
+  <div class="hero">
+    <div class="player" aria-hidden="true">
+      <div class="art">
+        <Image src={portrait} alt="" widths={[300, 520]} sizes="(max-width: 760px) 80vw, 350px" loading="eager" fetchpriority="high" />
+      </div>
+      <div class="meta">
+        <div><strong>Hey, I'm {site.name}</strong><span>{site.name} · {site.title}</span></div>
+        <span class="single">SINGLE</span>
+      </div>
+      <div class="bar"><span></span></div>
+      <div class="times"><span>2:14</span><span>3:36</span></div>
+      <div class="controls">
+        <span class="ctl"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M4 3v12M15 3L6 9l9 6z" stroke="#fff" stroke-width="2" fill="#fff" stroke-linejoin="round"></path></svg></span>
+        <span class="ctl play"><svg width="18" height="18" viewBox="0 0 14 14"><path d="M3.5 1.5v11l9-5.5z" fill="#141414"></path></svg></span>
+        <span class="ctl"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M14 3v12M3 3l9 6-9 6z" stroke="#fff" stroke-width="2" fill="#fff" stroke-linejoin="round"></path></svg></span>
+      </div>
+    </div>
+
+    <div class="term">
+      <div class="ln prompt" style="--d:0s">caio@workshop <span>~</span> %</div>
+      <h1 class="ty" style={`--d:0.3s; --s:${`Hey, I'm ${site.name}.`.length}`}>Hey, I'm {site.name}.</h1>
+      <p class="ln build" style="--d:1.5s"># I build stuff.</p>
+      <p class="ln now" style="--d:1.9s"># currently building <span>{site.currentlyBuilding}</span></p>
+      <div class="ln loop" style="--d:2.2s" aria-hidden="true">
+        <span class="prompt">caio@workshop <span>~</span> %</span>
+        {cmds.map((c, i) => (
+          <span class="twc" style={`--n:${c.length}; animation-duration:${cmds.length * period}s; animation-delay:${2.2 + i * period}s`}>{c}</span>
+        ))}
+        <span class="static">{cmds[Math.min(2, cmds.length - 1)]}</span>
+        <span class="caret">▋</span>
+      </div>
+      <div class="ln cmds" style="--d:2.6s">
+        <a href="#experience" class="cmdb primary">./see-my-work</a>
+        <a href={isLink(site.resume) ? site.resume : '#'} class="cmdb">open resume.pdf</a>
+        <a href={isLink(site.email) ? `mailto:${site.email}` : '#contact'} class="cmdb">mail caio</a>
+      </div>
+      <div class="icons">
+        <a href={isLink(site.email) ? `mailto:${site.email}` : '#contact'} aria-label="Email" class="ico"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="5" width="19" height="14" rx="1.5" /><path d="M3 6.5l9 7 9-7" /></svg></a>
+        <a href={isLink(site.socials.linkedin) ? site.socials.linkedin : '#'} aria-label="LinkedIn" class="ico"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="19" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="2" /><rect x="6.5" y="10" width="2.6" height="7.5" fill="currentColor" /><circle cx="7.8" cy="7" r="1.5" fill="currentColor" /><path d="M11 10h2.5v1.1c.5-.8 1.4-1.3 2.6-1.3 2 0 2.9 1.3 2.9 3.4v4.3h-2.6v-3.9c0-.9-.3-1.6-1.2-1.6s-1.6.7-1.6 1.6v3.9H11z" fill="currentColor" /></svg></a>
+        <a href={isLink(site.socials.github) ? site.socials.github : '#'} aria-label="GitHub" class="ico"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" /></svg></a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<Fragment set:html={`<style>${kf}</style>`} />
+
+<style>
+  .hero { position: relative; max-width: var(--wrap); margin: 0 auto; padding: 72px 32px 96px; display: flex; flex-wrap: wrap; align-items: center; gap: 72px; }
+  .player { flex: 0 1 380px; min-width: 260px; background: #2b2b2b; padding: 16px 16px 20px; display: flex; flex-direction: column; gap: 14px; clip-path: polygon(0 0, calc(100% - 36px) 0, 100% 36px, 100% 100%, 36px 100%, 0 calc(100% - 36px)); }
+  .art { aspect-ratio: 1; background: #3d3d3d; overflow: hidden; clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 0 100%); }
+  .art :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; display: block; }
+  .meta { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; padding: 0 4px; }
+  .meta div { display: flex; flex-direction: column; gap: 2px; }
+  .meta strong { font-family: var(--f-display); font-size: 20px; color: #fff; }
+  .meta span { font-size: 14px; color: #bdbdbd; }
+  .single { font-size: 11px !important; font-weight: 700; letter-spacing: 0.1em; color: #141414 !important; background: var(--orange); padding: 4px 8px; }
+  .bar { height: 4px; background: #3a3a3a; margin: 0 4px; }
+  .bar span { display: block; width: 62%; height: 4px; background: var(--orange); }
+  .times { display: flex; justify-content: space-between; font-size: 12px; color: #bdbdbd; padding: 0 4px; margin-top: -8px; }
+  .controls { display: flex; justify-content: center; align-items: center; gap: 20px; }
+  .ctl { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
+  .ctl.play { width: 56px; height: 52px; background: var(--orange); clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%); }
+
+  .term { position: relative; flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+  .term p { margin: 0; }
+  .prompt { font-family: var(--f-mono); font-size: 15px; color: #8c8c8c; }
+  .prompt span { color: var(--orange); }
+  h1 { margin: 0; font-size: clamp(44px, 9vw, 84px); font-weight: 700; line-height: 1; letter-spacing: -0.03em; color: #fff; align-self: flex-start; }
+  .build { font-family: var(--f-mono); font-size: 24px; color: var(--orange); }
+  .now { font-family: var(--f-mono); font-size: 16px; line-height: 1.6; color: #bdbdbd; }
+  .now span { color: #fff; }
+  .loop { font-family: var(--f-mono); font-size: 18px; color: #ededed; margin-top: 10px; white-space: nowrap; overflow: hidden; }
+  .loop .prompt { font-size: inherit; margin-right: 0.5ch; }
+  .twc { display: inline-block; overflow: hidden; white-space: pre; vertical-align: bottom; width: 0; animation-name: tw; animation-iteration-count: infinite; animation-timing-function: steps(var(--n)); animation-fill-mode: both; }
+  .static { display: none; }
+  .caret { color: var(--orange); animation: blink 1s steps(1) infinite; }
+  .cmds { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .cmdb { font-family: var(--f-mono); font-size: 15px; padding: 9px 14px; border: 1.5px solid #5c5c5c; color: #ededed; transition: background 0.2s, color 0.2s, border-color 0.2s; }
+  .cmdb.primary, .cmdb:hover { background: var(--orange); color: #141414; border-color: var(--orange); text-decoration: none; }
+  .icons { display: flex; gap: 14px; margin-top: 4px; }
+  .ico { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; color: #fff; transition: color 0.2s, transform 0.2s; }
+  .ico:hover { color: var(--orange); transform: translateY(-2px); }
+
+  .ty { clip-path: inset(0 100% 0 0); animation: ty 0.9s steps(var(--s)) forwards; animation-delay: var(--d); }
+  .ln { opacity: 0; animation: ln 0.01s forwards; animation-delay: var(--d); }
+  @keyframes ty { to { clip-path: inset(0 0 0 0); } }
+  @keyframes ln { to { opacity: 1; } }
+
+  @media (max-width: 760px) {
+    .hero { padding: 40px 18px 64px; gap: 40px; }
+    .player { flex-basis: 100%; }
+    .loop { font-size: 15px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ty, .ln { animation: none; clip-path: none; opacity: 1; }
+    .twc { display: none; }
+    .static { display: inline; }
+    .caret { animation: none; }
+  }
+</style>

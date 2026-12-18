@@ -1,0 +1,164 @@
+---
+/** A book on the shelf. Each project picks a cover style; text comes from its content file. */
+import type { CollectionEntry } from 'astro:content';
+
+interface Props { entry: CollectionEntry<'projects'>; dialogId: string; index: number; }
+const { entry, dialogId, index } = Astro.props;
+const p = entry.data;
+const sizes: Record<string, [number, number]> = {
+  terminal: [194, 330], club: [188, 280], grid: [216, 298], oval: [188, 311], sun: [235, 280], notebook: [188, 280], soon: [188, 280],
+};
+const [w, h] = sizes[p.cover]!;
+const short = p.name.length > 14 ? p.name.split(' ')[0] : p.name;
+---
+
+<a href={`#${dialogId}`} data-open={dialogId} class:list={['book', p.cover]} style={`--bw:${w}; --bh:${h}; --delay:${(index * 0.35).toFixed(2)}s`} aria-haspopup="dialog">
+  <span class="visually-hidden">Open the notebook for {p.name}</span>
+  <span class="badge" aria-hidden="true">↗</span>
+  {p.cover !== 'club' && p.cover !== 'notebook' && <span class="pages" aria-hidden="true" />}
+  <span class="face" aria-hidden="true">
+    {
+      p.cover === 'terminal' && (
+        <>
+          <span class="glyph">&lt;/&gt;</span>
+          <span class="t-name">{p.name}</span>
+          <span class="t-line">{p.oneLiner}</span>
+          <span class="t-foot"><span>{p.status.toUpperCase()}</span><span>VOL. 1</span></span>
+        </>
+      )
+    }
+    {
+      p.cover === 'club' && (
+        <>
+          <span class="stripes" />
+          <svg class="star" viewBox="0 0 24 24"><path d="M12 1l3.2 7 7.6.7-5.8 5 1.8 7.4L12 17.3 5.2 21.1 7 13.7 1.2 8.7 8.8 8z" fill="#FFD23F" opacity=".2" /></svg>
+          <span class="c-name">{p.name.split(' ')[0]!.toUpperCase().slice(0, 3)}<br />{p.name.split(' ')[0]!.toUpperCase().slice(3)}</span>
+          <span class="c-sub">{p.name.split(' ').slice(1).join(' ')}</span>
+          <span class="c-line">{p.oneLiner}</span>
+          <span class="c-status">{p.status.toUpperCase()}</span>
+        </>
+      )
+    }
+    {
+      p.cover === 'grid' && (
+        <>
+          <svg viewBox="0 0 100 70" class="rackicon"><g fill="none" stroke="#141414" stroke-width="4"><rect x="6" y="4" width="88" height="18" /><rect x="6" y="26" width="88" height="18" /><rect x="6" y="48" width="88" height="18" /></g><g fill="#141414"><circle cx="16" cy="13" r="3" /><circle cx="16" cy="35" r="3" /><circle cx="16" cy="57" r="3" /></g><g stroke="#141414" stroke-width="3"><path d="M60 13h26M60 35h26M60 57h26" /></g></svg>
+          <span class="g-name">{p.name}</span>
+          <span class="g-line">{p.oneLiner}</span>
+          <span class="g-foot"><span>{p.status.toUpperCase()}</span></span>
+        </>
+      )
+    }
+    {
+      p.cover === 'oval' && (
+        <>
+          <span class="o-no">No. {String(index + 1).padStart(2, '0')}</span>
+          <span class="o-label"><strong>{short}</strong><span>{p.oneLiner}</span></span>
+          <span class="o-status">{p.status.toUpperCase()}</span>
+        </>
+      )
+    }
+    {
+      p.cover === 'sun' && (
+        <>
+          <span class="sun1" /><span class="sun2" />
+          <span class="s-name">{p.name}</span>
+          <span class="s-line">{p.oneLiner}</span>
+          <span class="s-status">{p.status.toUpperCase()}</span>
+        </>
+      )
+    }
+    {
+      p.cover === 'notebook' && (
+        <>
+          <span class="ring r1" /><span class="ring r2" />
+          <svg viewBox="0 0 100 60" class="squig"><path d="M8 48 C20 10 40 10 48 30 S80 52 92 14" fill="none" stroke="#FF5F1F" stroke-width="4" stroke-linecap="round" /></svg>
+          <span class="n-name">{p.name}</span>
+          <span class="n-line">{p.oneLiner}</span>
+          <span class="n-status">{p.status.toUpperCase()}</span>
+        </>
+      )
+    }
+    {
+      p.cover === 'soon' && (
+        <>
+          <span class="tape" />
+          <span class="q">???</span>
+          <span class="q-name">{p.name}</span>
+          <span class="q-line">stay tuned</span>
+        </>
+      )
+    }
+  </span>
+</a>
+
+<style>
+  .book { --z: 1.15; --u: calc(100cqw / var(--bw)); flex: none; position: relative; display: block; width: calc(var(--bw) * var(--z) * 1px); height: calc(var(--bh) * var(--z) * 1px); container-type: inline-size; text-decoration: none; color: #141414; transition: transform 0.25s ease; animation: bob 4.5s ease-in-out infinite; animation-delay: var(--delay); }
+  .book:hover, .book:focus-visible { transform: translateY(-22px) rotate(-2deg); animation: none; text-decoration: none; }
+  .book:focus-visible { outline: none; }
+  .book:hover .face, .book:focus-visible .face { outline-color: var(--orange); }
+  .soon { transform: rotate(-10deg); transform-origin: bottom left; margin-left: 30px; animation: none; }
+  .badge { position: absolute; right: -14px; top: -14px; width: 40px; height: 40px; border-radius: 50%; background: var(--orange); border: 2px solid #141414; display: flex; align-items: center; justify-content: center; z-index: 2; box-shadow: 2px 2px 0 #141414; font-size: 20px; font-weight: 700; }
+  .pages { position: absolute; left: calc(var(--u) * 7); right: calc(var(--u) * 3); top: calc(var(--u) * -6); height: calc(var(--u) * 8); background: repeating-linear-gradient(0deg, #f4f1e8 0 2px, #dcd8cc 2px 3px); border: 2px solid #141414; border-bottom: 0; }
+  .face { position: absolute; inset: 0; border: 2px solid #141414; display: flex; flex-direction: column; overflow: hidden; border-radius: 2px 5px 5px 2px; outline: 3px solid transparent; outline-offset: 4px; transition: outline-color 0.25s; }
+
+  /* terminal (K2M) */
+  .terminal .face { background: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 4px), repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 4px), #141414; color: #fff; box-shadow: inset calc(var(--u) * 12) 0 0 rgba(0, 0, 0, 0.35); padding: calc(var(--u) * 22) calc(var(--u) * 16) calc(var(--u) * 14) calc(var(--u) * 26); gap: calc(var(--u) * 8); }
+  .glyph { font-family: var(--f-mono); font-size: calc(var(--u) * 54); color: var(--orange); line-height: 1; }
+  .t-name { margin-top: auto; font-family: var(--f-mono); font-size: calc(var(--u) * 40); letter-spacing: 0.04em; color: var(--orange); }
+  .t-line { font-size: calc(var(--u) * 13); color: #bdbdbd; }
+  .t-foot { display: flex; justify-content: space-between; border-top: 1px solid #3a3a3a; padding-top: calc(var(--u) * 8); font-family: var(--f-mono); font-size: calc(var(--u) * 10); letter-spacing: 0.14em; color: #8c8c8c; }
+
+  /* club (Brasa) */
+  .club .face { background: var(--navy); color: #fff; border-radius: 1px 8px 8px 1px; padding: calc(var(--u) * 14) calc(var(--u) * 12) calc(var(--u) * 12) calc(var(--u) * 16); }
+  .stripes { height: calc(var(--u) * 34); margin: calc(var(--u) * -14) calc(var(--u) * -12) calc(var(--u) * 10) calc(var(--u) * -16); background: repeating-linear-gradient(-45deg, var(--sun) 0 8px, var(--navy) 8px 16px); flex: none; }
+  .star { position: absolute; right: calc(var(--u) * 10); bottom: calc(var(--u) * 34); width: calc(var(--u) * 70); }
+  .c-name { font-family: var(--f-display); font-size: calc(var(--u) * 44); font-weight: 700; line-height: 0.86; letter-spacing: -0.03em; color: var(--sun); }
+  .c-sub { font-family: var(--f-display); font-size: calc(var(--u) * 16); font-weight: 700; margin-top: calc(var(--u) * 4); }
+  .c-line { font-size: calc(var(--u) * 12); color: #c9ccf2; margin-top: calc(var(--u) * 6); }
+  .c-status { margin-top: auto; font-family: var(--f-mono); font-size: calc(var(--u) * 10); letter-spacing: 0.14em; color: var(--sun); }
+
+  /* grid (Homelab) */
+  .grid .face { background: linear-gradient(rgba(20, 20, 20, 0.12) 1px, transparent 1px) 0 0 / 14px 14px, linear-gradient(90deg, rgba(20, 20, 20, 0.12) 1px, transparent 1px) 0 0 / 14px 14px, var(--orange); box-shadow: inset calc(var(--u) * 10) 0 0 rgba(0, 0, 0, 0.18); padding: calc(var(--u) * 18) calc(var(--u) * 16) calc(var(--u) * 14) calc(var(--u) * 24); gap: calc(var(--u) * 8); }
+  .rackicon { width: calc(var(--u) * 96); }
+  .g-name { margin-top: auto; font-family: var(--f-display); font-size: calc(var(--u) * 36); font-weight: 700; line-height: 1; }
+  .g-line { font-size: calc(var(--u) * 13); }
+  .g-foot { display: flex; background: #141414; color: #fff; margin: calc(var(--u) * 4) calc(var(--u) * -16) calc(var(--u) * -14) calc(var(--u) * -24); padding: calc(var(--u) * 8) calc(var(--u) * 16) calc(var(--u) * 8) calc(var(--u) * 24); font-family: var(--f-mono); font-size: calc(var(--u) * 10); letter-spacing: 0.14em; }
+
+  /* oval (cake chatbot) */
+  .oval .face { background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.06) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.08) 0 1px, transparent 1px 3px), var(--sky); box-shadow: inset calc(var(--u) * 10) 0 0 rgba(0, 0, 0, 0.25); padding: calc(var(--u) * 20) calc(var(--u) * 14) calc(var(--u) * 14) calc(var(--u) * 22); gap: calc(var(--u) * 10); align-items: center; }
+  .o-no { font-family: var(--f-mono); font-size: calc(var(--u) * 10); letter-spacing: 0.24em; }
+  .o-label { margin: auto 0; width: calc(var(--u) * 128); background: #f4f1e8; border: 2px solid #141414; border-radius: 50% / 22%; padding: calc(var(--u) * 18) calc(var(--u) * 10); text-align: center; display: flex; flex-direction: column; gap: calc(var(--u) * 4); box-shadow: 0 0 0 4px var(--sky), 0 0 0 6px #141414; }
+  .o-label strong { font-family: var(--f-display); font-size: calc(var(--u) * 22); line-height: 1; }
+  .o-label span { font-family: var(--f-hand); font-size: calc(var(--u) * 17); color: #5c5c5c; line-height: 1; }
+  .o-status { font-family: var(--f-mono); font-size: calc(var(--u) * 10); letter-spacing: 0.14em; color: #141414; background: #fff; padding: 2px 6px; }
+
+  /* sun (Revellio) */
+  .sun .face { background: var(--brick); color: #fff; border-radius: 0; padding: calc(var(--u) * 14); gap: calc(var(--u) * 6); }
+  .sun1 { position: absolute; right: calc(var(--u) * -40); top: calc(var(--u) * -30); width: calc(var(--u) * 170); height: calc(var(--u) * 170); border-radius: 50%; background: var(--orange); }
+  .sun2 { position: absolute; right: calc(var(--u) * 10); top: calc(var(--u) * 20); width: calc(var(--u) * 60); height: calc(var(--u) * 60); border-radius: 50%; background: var(--brick); }
+  .s-name { margin-top: auto; position: relative; font-family: var(--f-display); font-size: calc(var(--u) * 26); font-weight: 700; line-height: 1; }
+  .s-line { position: relative; font-size: calc(var(--u) * 12); color: #e8e8e8; }
+  .s-status { position: relative; font-family: var(--f-mono); font-size: calc(var(--u) * 10); letter-spacing: 0.14em; color: #e8e8e8; }
+
+  /* notebook (Hephaestus) */
+  .notebook .face { background: radial-gradient(rgba(127, 127, 127, 0.35) 1px, transparent 1.4px) 0 0 / 12px 12px, var(--sun); border-radius: 1px 3px 3px 1px; padding: calc(var(--u) * 14) calc(var(--u) * 12) calc(var(--u) * 12) calc(var(--u) * 20); gap: calc(var(--u) * 6); }
+  .ring { position: absolute; left: 6px; width: 3px; height: 18px; background: #8c8c8c; }
+  .r1 { top: 40px; }
+  .r2 { bottom: 50px; }
+  .squig { width: calc(var(--u) * 110); }
+  .n-name { margin-top: auto; font-family: var(--f-hand); font-size: calc(var(--u) * 30); line-height: 0.95; }
+  .n-line { font-size: calc(var(--u) * 12); color: #3a3a3a; }
+  .n-status { font-family: var(--f-mono); font-size: calc(var(--u) * 10); letter-spacing: 0.14em; color: #141414; }
+
+  /* soon */
+  .soon .face { background: var(--mint); border-radius: 2px; padding: calc(var(--u) * 16) calc(var(--u) * 12) calc(var(--u) * 12) calc(var(--u) * 18); gap: calc(var(--u) * 6); box-shadow: inset calc(var(--u) * 8) 0 0 rgba(0, 0, 0, 0.15); }
+  .tape { position: absolute; top: calc(var(--u) * 12); left: calc(var(--u) * 30); width: calc(var(--u) * 70); height: calc(var(--u) * 20); background: rgba(255, 95, 31, 0.85); transform: rotate(-6deg); }
+  .q { margin-top: calc(var(--u) * 46); align-self: flex-start; font-family: var(--f-mono); font-size: calc(var(--u) * 30); border: 3px solid #141414; padding: 0 8px; transform: rotate(-8deg); }
+  .q-name { margin-top: auto; font-family: var(--f-display); font-size: calc(var(--u) * 24); font-weight: 700; }
+  .q-line { font-family: var(--f-hand); font-size: calc(var(--u) * 17); line-height: 1; }
+
+  @keyframes bob { 0%, 70%, 100% { transform: none; } 80% { transform: translateY(-12px); } 90% { transform: translateY(-3px); } }
+  @media (max-width: 760px) { .book { --z: 0.78; } }
+  @media (prefers-reduced-motion: reduce) { .book { animation: none; transition: none; } }
+</style>

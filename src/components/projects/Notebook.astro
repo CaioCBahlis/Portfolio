@@ -1,0 +1,101 @@
+---
+/** The lab notebook a book opens into: a real <dialog> with its own URL. */
+import { render, type CollectionEntry } from 'astro:content';
+import Exhibit from './Exhibit.astro';
+import { pad2, pad3, isLink } from '../../lib/format';
+
+interface Props {
+  entry: CollectionEntry<'projects'>;
+  dialogId: string;
+  index: number;
+  total: number;
+  next: { id: string; name: string };
+}
+const { entry, dialogId, index, total, next } = Astro.props;
+const p = entry.data;
+const { Content } = await render(entry);
+const titleId = `${dialogId}-title`;
+const kicker = [p.year, p.status.toUpperCase()].filter(Boolean).join(' · ');
+const btn = (href: string | undefined) => (isLink(href) ? href : '#');
+---
+
+<dialog id={dialogId} data-hash class="sheet notebook" aria-labelledby={titleId}>
+  <button class="sheet-close" data-close>✕ CLOSE</button>
+  <div class="paper">
+    <div class="sheet-bar top">
+      <button data-close>← BACK TO THE SHELF</button>
+      <span class="accent">PROJECT · BOOK {pad2(index + 1)} OF {pad2(total)}</span>
+      <button data-goto={next.id}>NEXT: {next.name} →</button>
+    </div>
+    <div class="sub"><span>LAB NOTEBOOK · PROJECT {pad2(index + 1)}</span><span class="pg">PAGE {pad3(index + 1)}</span></div>
+    <div class="body">
+      <div class="headrow">
+        <div class="who">
+          <span class="kick">{kicker}</span>
+          <h3 id={titleId}>{p.name}</h3>
+          <p>{p.oneLiner}</p>
+          <div class="tags">{p.tags.map((t) => <span class="tag">{t}</span>)}</div>
+        </div>
+        <div class="btns">
+          <a class="solid" href={btn(p.links.demo)}>▶ LIVE DEMO</a>
+          <a href={btn(p.links.code)}>CODE ↗</a>
+          <a href={btn(p.links.writeup)}>WRITE-UP ↗</a>
+        </div>
+      </div>
+      <Exhibit p={p} />
+      <div class="writeup"><Content /></div>
+      <div class="foot">
+        {
+          p.numbers.length > 0 && (
+            <div>
+              <h4>BY THE NUMBERS</h4>
+              <dl class="nums">
+                {p.numbers.map((n) => (
+                  <div><dt>{n.label}</dt><dd>{n.value}</dd></div>
+                ))}
+              </dl>
+            </div>
+          )
+        }
+        <dl class="sig">
+          <div><dt>BUILT BY</dt><dd class="hand">Caio</dd></div>
+          <div><dt>STATUS</dt><dd class="hand">{p.status}</dd></div>
+        </dl>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .paper { color: #141414; border: 2px solid #141414; box-shadow: 8px 10px 0 rgba(20, 20, 20, 0.85); background-color: #fff; background-image: linear-gradient(#e1e1e1 1px, transparent 1px), linear-gradient(90deg, #e1e1e1 1px, transparent 1px); background-size: 20px 20px; clear: both; }
+  .top { background: #141414; color: #fff; }
+  .accent { color: var(--orange); }
+  .sub { display: flex; justify-content: space-between; padding: 14px 28px; border-bottom: 2px solid #141414; background: #fff; font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.25em; }
+  .pg { color: #c43d06; }
+  .body { padding: 32px 36px 30px; display: flex; flex-direction: column; gap: 24px; }
+  .headrow { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px; }
+  .who { display: flex; flex-direction: column; gap: 10px; max-width: 700px; }
+  .kick { align-self: flex-start; background: var(--orange); font-family: var(--f-mono); font-size: 13px; letter-spacing: 0.2em; padding: 5px 10px; }
+  h3 { margin: 4px 0 0; font-size: clamp(32px, 6vw, 46px); line-height: 1; }
+  .who p { margin: 0; font-size: 18px; color: #2b2b2b; }
+  .tags { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tag { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.15em; border: 1.5px solid #141414; padding: 4px 10px; background: #fff; }
+  .btns { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btns a { background: #fff; border: 2px solid #141414; padding: 9px 14px; font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.15em; }
+  .btns a.solid { background: var(--orange); }
+  .writeup { background: #fff; border: 2px solid #141414; padding: 20px 24px; font-size: 17px; max-width: 760px; }
+  .writeup :global(p) { margin: 0 0 12px; }
+  .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; align-items: flex-end; }
+  h4 { margin: 0 0 12px; font-family: var(--f-mono); font-size: 12px; font-weight: 400; letter-spacing: 0.2em; color: #c43d06; }
+  .nums { display: flex; flex-wrap: wrap; gap: 22px; margin: 0; }
+  .nums div { min-width: 110px; border-left: 3px solid var(--orange); padding-left: 12px; display: flex; flex-direction: column-reverse; }
+  .nums dd { margin: 0; font-family: var(--f-display); font-size: 30px; font-weight: 700; line-height: 1; }
+  .nums dt { font-size: 13px; color: #4a4a4a; margin-top: 6px; }
+  .sig { display: flex; gap: 28px; margin: 0; }
+  .sig dt { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.2em; color: #5c5c5c; }
+  .sig dd { margin: 0; font-family: var(--f-hand); font-size: 30px; }
+  @media (max-width: 760px) {
+    .sub { padding: 12px 16px; letter-spacing: 0.12em; }
+    .body { padding: 22px 16px; }
+  }
+</style>

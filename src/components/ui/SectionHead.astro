@@ -1,0 +1,40 @@
+---
+interface Props {
+  number: string;
+  kicker: string;
+  title: string;
+  note?: string;
+  id?: string;
+}
+const { number, kicker, title, note, id } = Astro.props;
+// Sunburst rays, as in the design.
+const rays = Array.from({ length: 11 }, (_, i) => {
+  const a = Math.PI * (1 - (i + 1) / 12);
+  return `M60 60 L${(60 + 56 * Math.cos(a)).toFixed(1)} ${(60 - 56 * Math.sin(a)).toFixed(1)}`;
+});
+---
+
+<div class="head">
+  <div class="title">
+    <svg aria-hidden="true" width="56" height="28" viewBox="0 0 120 60">
+      {rays.map((d) => <path d={d} stroke="var(--num)" stroke-width="1.5" />)}
+      <path d="M14 60 A46 46 0 0 1 106 60" stroke="var(--num)" stroke-width="2" fill="none" />
+      <path d="M36 60 A24 24 0 0 1 84 60" stroke="var(--num)" stroke-width="2" fill="none" />
+    </svg>
+    <span class="kicker">{number} · {kicker}</span>
+    <h2 id={id}>{title}</h2>
+    <svg aria-hidden="true" width="200" height="14" viewBox="0 0 200 14">
+      <path d="M2 7 L22 7 L42 8.4 L59 7 L80 7.9 L99 5.9 L118 7.3 L137 6.1 L156 5.7 L178 4.4 L196 5" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linecap="round" />
+      <path d="M10.6 12 L31 12.2 L49.5 12.3 L70 10.3 L89 11 L110 10.4 L129 10.2 L150 10.9 L170 10" stroke="var(--accent)" stroke-width="2" fill="none" stroke-linecap="round" />
+    </svg>
+  </div>
+  {note && <span class="note" aria-hidden="true">{note}</span>}
+</div>
+
+<style>
+  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; }
+  .title { display: flex; flex-direction: column; gap: 4px; }
+  .kicker { font-family: var(--f-hand); font-size: 22px; color: var(--num); }
+  h2 { margin: 0; font-size: 34px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; }
+  .note { font-family: var(--f-hand); font-size: 24px; color: var(--muted); transform: rotate(-2deg); }
+</style>

@@ -1,0 +1,78 @@
+---
+import { getCollection } from 'astro:content';
+import SectionHead from './ui/SectionHead.astro';
+import Book from './projects/Book.astro';
+import Notebook from './projects/Notebook.astro';
+import Cat from './projects/Cat.astro';
+
+const entries = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const idOf = (e: (typeof entries)[number]) => `proj-${e.id}`;
+const shelves = [entries.slice(0, 2), entries.slice(2, 4), entries.slice(4)];
+const offsets = ['0 120px 0 0', '0 0 0 280px', '0 60px 0 40px'];
+---
+
+<section id="projects" class="s-white" aria-labelledby="projects-title">
+  <div class="wrap">
+    <SectionHead number="02" kicker="the shelf" title="Projects" note="(click any book to open it ↓)" id="projects-title" />
+    <div class="room">
+      <span aria-hidden="true" class="eclipse big"></span>
+      <span aria-hidden="true" class="eclipse small"></span>
+      <svg aria-hidden="true" class="pennant" width="260" height="90" viewBox="0 0 260 90"><path d="M4 6 L256 30 L4 84Z" fill="#141414" /><text x="20" y="52" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="22" fill="#FF5F1F" letter-spacing="2">BUILT HERE</text></svg>
+      <ul class="shelves">
+        {
+          shelves.map((row, s) => (
+            <li class="shelf" style={`--m:${offsets[s]}`}>
+              <ul class="books">
+                {row.map((e) => (
+                  <li><Book entry={e} dialogId={idOf(e)} index={entries.indexOf(e)} /></li>
+                ))}
+                <li class="decor" aria-hidden="true">
+                  {s === 0 && <Cat />}
+                  {s === 1 && (
+                    <svg width="110" height="150" viewBox="0 0 110 150"><path d="M20 14 H90 V44 C90 74 72 90 55 92 C38 90 20 74 20 44Z" fill="#FF5F1F" stroke="#141414" stroke-width="3" /><path d="M20 24 H6 C6 50 16 60 26 62 M90 24 H104 C104 50 94 60 84 62" fill="none" stroke="#141414" stroke-width="5" /><rect x="48" y="92" width="14" height="22" fill="#141414" /><rect x="26" y="114" width="58" height="34" fill="#141414" /><path d="M44 30 L55 22 L66 30 L62 44 H48Z" fill="#FFFFFF" opacity=".85" /></svg>
+                  )}
+                  {s === 2 && <span class="bookend" />}
+                </li>
+              </ul>
+              <div class="plank" aria-hidden="true" />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+  {
+    entries.map((e, i) => {
+      const n = entries[(i + 1) % entries.length]!;
+      return <Notebook entry={e} dialogId={idOf(e)} index={i} total={entries.length} next={{ id: idOf(n), name: n.data.name }} />;
+    })
+  }
+</section>
+
+<style>
+  .room { position: relative; }
+  .eclipse { position: absolute; border-radius: 50%; pointer-events: none; }
+  .eclipse.big { right: 40px; top: 300px; width: 580px; height: 580px; background: var(--orange); }
+  .eclipse.small { right: -20px; top: 220px; width: 270px; height: 270px; background: #141414; }
+  .pennant { position: absolute; left: 560px; top: 40px; }
+  .shelves, .books { list-style: none; margin: 0; padding: 0; }
+  .shelves { position: relative; display: flex; flex-direction: column; gap: 40px; }
+  .shelf { margin: var(--m); }
+  .books { display: flex; align-items: flex-end; gap: 26px; padding: 70px 20px 0; position: relative; z-index: 2; }
+  .decor { display: flex; align-items: flex-end; margin-left: 8px; }
+  .bookend { display: block; width: 50px; height: 120px; background: var(--orange); border: 2px solid #141414; clip-path: polygon(0 0, 40% 0, 40% 72%, 100% 72%, 100% 100%, 0 100%); }
+  .plank { height: 20px; background: linear-gradient(180deg, #f4f4f2, #dadada); border: 2px solid #141414; box-shadow: 0 14px 18px -8px rgba(20, 20, 20, 0.45); position: relative; z-index: 1; }
+
+  @media (max-width: 1000px) {
+    .shelf { margin: 0; }
+    .pennant { display: none; }
+  }
+  /* Phones: one shelf that scrolls sideways and snaps to each book. */
+  @media (max-width: 760px) {
+    .eclipse, .decor { display: none; }
+    .shelves { flex-direction: row; overflow-x: auto; scroll-snap-type: x mandatory; gap: 0; padding: 40px 0 18px; border-bottom: 20px solid #dadada; box-shadow: inset 0 -2px 0 #141414; }
+    .shelf, .books { display: contents; }
+    .plank { display: none; }
+    .books > li:not(.decor) { scroll-snap-align: center; flex: none; padding: 30px 22px 0; display: flex; align-items: flex-end; }
+  }
+</style>

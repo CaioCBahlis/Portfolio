@@ -1,0 +1,22 @@
+---
+const links = ['experience', 'projects', 'blog', 'photos', 'music', 'about', 'contact'];
+---
+
+<nav aria-label="Main">
+  <a href="/#home" class="brand"><span aria-hidden="true"></span>CAIO</a>
+  <ul>
+    {links.map((l) => <li><a href={`/#${l}`}>{l}</a></li>)}
+  </ul>
+</nav>
+
+<style>
+  nav { position: relative; max-width: var(--wrap); margin: 0 auto; padding: 22px 32px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 1px dashed var(--line); }
+  .brand { display: flex; align-items: center; gap: 10px; font-family: var(--f-display); font-weight: 700; font-size: 22px; letter-spacing: 0.02em; }
+  .brand span { width: 18px; height: 18px; background: var(--accent); clip-path: polygon(0 0, 100% 0, 100% 60%, 60% 100%, 0 100%); }
+  ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 24px; font-family: var(--f-hand); font-size: 22px; }
+  ul a { display: inline-block; padding: 4px 0; }
+  @media (max-width: 760px) {
+    nav { padding: 16px 18px; }
+    ul { gap: 2px 16px; font-size: 20px; }
+  }
+</style>

@@ -1,0 +1,30 @@
+---
+import SectionHead from './ui/SectionHead.astro';
+import PostCard from './ui/PostCard.astro';
+import { getPosts } from '../lib/posts';
+
+const posts = (await getPosts()).slice(0, 3);
+---
+
+<section id="blog" class="s-black grid-bg" aria-labelledby="blog-title">
+  <div class="wrap">
+    <SectionHead number="03" kicker="writing" title="Blog" note="(new posts below)" id="blog-title" />
+    {
+      posts.length > 0 ? (
+        <div class="posts">{posts.map((p) => <PostCard post={p} />)}</div>
+      ) : (
+        <p class="empty">The first post is on its way.</p>
+      )
+    }
+    <div class="all"><a href="/blog/">ALL POSTS →</a></div>
+  </div>
+</section>
+
+<style>
+  .grid-bg { background-image: linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px); background-size: 24px 24px; }
+  .posts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+  .empty { font-family: var(--f-hand); font-size: 26px; color: var(--muted); margin: 0; }
+  .all { display: flex; justify-content: flex-end; }
+  .all a { font-family: var(--f-mono); font-size: 13px; letter-spacing: 0.15em; border-bottom: 2px solid var(--orange); padding-bottom: 4px; }
+  @media (max-width: 760px) { .posts { grid-template-columns: 1fr; } }
+</style>

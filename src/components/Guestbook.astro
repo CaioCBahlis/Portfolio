@@ -1,0 +1,95 @@
+---
+import SectionHead from './ui/SectionHead.astro';
+const stickers = [
+  { id: 'dot', label: 'Orange dot' },
+  { id: 'square', label: 'Black square' },
+  { id: 'tri', label: 'Blue triangle' },
+  { id: 'star', label: 'Yellow star' },
+];
+---
+
+<section id="contact" class="s-orange" aria-labelledby="contact-title">
+  <div class="wrap">
+    <SectionHead number="07" kicker="say hi" title="Sign the guestbook" note="(stored on my homelab)" id="contact-title" />
+    <div class="cols">
+      <div class="left">
+        <p class="intro">Leave a note for the wall. It's saved on my homelab, and I approve each one before it goes up.</p>
+        <!-- Turns on in M2, when the homelab API is reachable. Posting goes to POST /guestbook. -->
+        <form class="card" aria-describedby="gb-soon" onsubmit="return false">
+          <fieldset disabled>
+            <label><span class="visually-hidden">Name</span><input name="name" placeholder="Name" maxlength="40" required /></label>
+            <label><span class="visually-hidden">Where are you from</span><input name="from" placeholder="Where are you from? (optional)" maxlength="40" /></label>
+            <label><span class="visually-hidden">Your note</span><textarea name="note" rows="3" placeholder="Your note (140 chars)" maxlength="140" required></textarea></label>
+            <div class="stk" role="radiogroup" aria-label="Sticker">
+              <span aria-hidden="true">sticker</span>
+              {stickers.map((s, i) => (
+                <label class="st">
+                  <input type="radio" name="sticker" value={s.id} checked={i === 0} />
+                  <span class:list={['shape', s.id]} title={s.label}><span class="visually-hidden">{s.label}</span></span>
+                </label>
+              ))}
+            </div>
+            <button type="submit">SIGN ↗</button>
+          </fieldset>
+          <p id="gb-soon" class="soon">The guestbook opens once my homelab API is online.</p>
+        </form>
+        <ol class="flow" aria-label="How a note goes up">
+          <li class="a">✓ sent</li>
+          <li class="b">in review</li>
+          <li class="c">on the wall</li>
+        </ol>
+      </div>
+      <div class="right">
+        <div class="wallhead"><span>The wall</span><span class="meta">stored on my homelab · newest first</span></div>
+        <div class="wall">
+          <div class="mine">
+            <span class="kick">YOUR NOTE · PENDING</span>
+            <p>Your note shows up here while I review it.</p>
+            <span class="by">— you</span>
+          </div>
+          <p class="empty">No signatures yet. Be the first.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cols { display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-start; }
+  .left { flex: 0 1 380px; min-width: 260px; display: flex; flex-direction: column; gap: 18px; }
+  .intro { margin: 0; font-size: 17px; }
+  .card { background: #fff; color: #141414; border: 2px solid #141414; box-shadow: 8px 8px 0 #141414; padding: 22px; }
+  fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  input:not([type='radio']), textarea { width: 100%; font: inherit; font-size: 16px; padding: 10px 12px; border: 2px solid #141414; background: #fff; color: #141414; resize: none; }
+  fieldset[disabled] input, fieldset[disabled] textarea { background: #f4f4f2; }
+  .stk { display: flex; align-items: center; gap: 10px; }
+  .stk > span { font-family: var(--f-mono); font-size: 12px; color: #5c5c5c; }
+  .st { position: relative; display: inline-flex; }
+  .st input { position: absolute; opacity: 0; inset: 0; margin: 0; }
+  .shape { width: 28px; height: 28px; display: block; }
+  .st input:checked + .shape { outline: 2px solid #141414; outline-offset: 3px; }
+  .st input:focus-visible + .shape { outline: 3px solid var(--orange); outline-offset: 3px; }
+  .dot { border-radius: 50%; background: var(--orange); }
+  .square { background: #141414; }
+  .tri { background: var(--sky); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+  .star { background: var(--sun); clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+  button { background: #141414; color: #fff; border: 0; padding: 14px; cursor: pointer; font-family: var(--f-mono); letter-spacing: 0.15em; }
+  button:disabled { cursor: not-allowed; opacity: 0.7; }
+  .soon { margin: 12px 0 0; font-size: 14px; color: #4a4a4a; }
+  .flow { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-family: var(--f-mono); font-size: 13px; }
+  .flow li { padding: 6px 10px; }
+  .flow li + li::before { content: '→'; margin: 0 10px 0 -10px; padding-right: 0; }
+  .flow .a { background: #141414; color: #fff; }
+  .flow .b { background: #fff; border: 2px dashed #141414; }
+  .flow .c { border: 2px solid #141414; }
+  .right { flex: 1 1 520px; min-width: 260px; display: flex; flex-direction: column; gap: 18px; }
+  .wallhead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .wallhead span:first-child { font-family: var(--f-display); font-weight: 700; font-size: 22px; text-transform: uppercase; }
+  .meta { font-family: var(--f-mono); font-size: 13px; }
+  .wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 20px; align-items: start; }
+  .mine { border: 3px dashed #141414; padding: 20px; min-height: 160px; display: flex; flex-direction: column; gap: 10px; transform: rotate(-1deg); }
+  .kick { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.15em; }
+  .mine p { margin: 0; font-family: var(--f-hand); font-size: 24px; line-height: 1.1; }
+  .by { font-size: 12px; margin-top: auto; }
+  .empty { margin: 0; font-family: var(--f-hand); font-size: 26px; align-self: center; }
+</style>

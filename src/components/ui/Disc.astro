@@ -1,0 +1,37 @@
+---
+/** A vinyl record drawn in SVG. Gold and silver for the plaques, black for booklets. */
+interface Props {
+  size: number;
+  finish: 'gold' | 'silver' | 'black';
+  label: string[];
+  labelColour?: 'white' | 'orange';
+  class?: string;
+}
+const { size, finish, label, labelColour = 'white', class: cls } = Astro.props;
+const fills = {
+  gold: ['var(--gold)', 'var(--gold-edge)', 'var(--gold-edge)'],
+  silver: ['var(--silver)', 'var(--silver-edge)', 'var(--silver-edge)'],
+  black: ['#141414', '#5c5c5c', '#3a3a3a'],
+} as const;
+const [fill, edge, groove] = fills[finish];
+const c = 115;
+const grooves = [105.8, 94.3, 82.8, 71.3, 59.8];
+const lineH = 14.7;
+const firstY = 119.65 - ((label.length - 1) * lineH) / 2;
+---
+
+<svg aria-hidden="true" class={cls} width={size} height={size} viewBox="0 0 230 230">
+  <circle cx={c} cy={c} r="113" fill={fill} stroke={edge} stroke-width="2" />
+  {grooves.map((r) => <circle cx={c} cy={c} r={r} fill="none" stroke={groove} stroke-width="1" />)}
+  <path d="M40.25 57.5 A86.25 86.25 0 0 1 103.5 31.05" stroke="rgba(255,255,255,0.18)" stroke-width="3" fill="none" />
+  <circle cx={c} cy={c} r="41.4" fill={labelColour === 'orange' ? 'var(--orange)' : '#fff'} />
+  <circle cx={c} cy={c} r="38.4" fill="none" stroke="#141414" stroke-opacity="0.35" stroke-width="1" />
+  {
+    label.map((t, i) => (
+      <text x={c} y={(firstY + i * lineH).toFixed(1)} text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="13.3" fill="#141414">
+        {t}
+      </text>
+    ))
+  }
+  <circle cx={c} cy="147.3" r="2.5" fill="#141414" />
+</svg>

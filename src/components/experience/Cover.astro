@@ -1,0 +1,45 @@
+---
+/** The square album cover on a record. Sized by its container, so it scales on phones. */
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { years } from '../../lib/format';
+
+interface Props { exp: CollectionEntry<'experience'>['data']; }
+const { exp } = Astro.props;
+---
+
+<div class:list={['cover', exp.accent === 'orange' && 'orange']}>
+  <div class="topbar"></div>
+  <div class="row">
+    {
+      exp.logo ? (
+        <Image src={exp.logo} alt="" width={220} class:list={['logo', `fit-${exp.logoFit}`]} />
+      ) : (
+        <span class="logo empty">[logo]</span>
+      )
+    }
+    <span class="yrs">{years(exp)}</span>
+  </div>
+  <div class="names">
+    <div class:list={['company', !exp.logo && 'big']}>{exp.company}</div>
+    <div class="role">{exp.role}</div>
+  </div>
+  {exp.featured && <span class="feat">★ FEATURED</span>}
+</div>
+
+<style>
+  .cover { --u: calc(100cqw / 250); position: absolute; inset: 0; border: 2px solid #141414; box-shadow: calc(var(--u) * 6) calc(var(--u) * 8) 0 rgba(20, 20, 20, 0.85); overflow: hidden; display: flex; flex-direction: column; background: #fff; color: #141414; }
+  .topbar { height: calc(var(--u) * 10); background: #141414; }
+  .orange .topbar { background: var(--orange); }
+  .row { display: flex; justify-content: space-between; align-items: flex-start; padding: calc(var(--u) * 12) calc(var(--u) * 16) 0; }
+  .logo { width: calc(var(--u) * 110); height: calc(var(--u) * 110); flex: none; display: block; object-fit: contain; }
+  .logo.fit-cover { object-fit: cover; border: 1.5px solid #141414; }
+  .logo.empty { border: 2px dashed #bdbdbd; display: flex; align-items: center; justify-content: center; color: #5c5c5c; font-size: calc(var(--u) * 11); }
+  .yrs { font-family: var(--f-mono); font-size: calc(var(--u) * 11); letter-spacing: 0.1em; color: #5c5c5c; white-space: nowrap; }
+  .names { margin-top: auto; padding: 0 calc(var(--u) * 16) calc(var(--u) * 14); }
+  .company { font-family: var(--f-display); font-size: calc(var(--u) * 24); font-weight: 700; line-height: 0.95; text-transform: uppercase; }
+  .company.big { font-size: calc(var(--u) * 30); }
+  .orange .company { color: #c43d06; } /* darker orange keeps 4.5:1 on white */
+  .role { margin-top: calc(var(--u) * 8); font-size: calc(var(--u) * 18); font-weight: 700; line-height: 1.15; }
+  .feat { position: absolute; right: calc(var(--u) * 10); top: calc(var(--u) * 16); background: #fff; border: 2px solid #141414; font-family: var(--f-mono); font-size: calc(var(--u) * 11); letter-spacing: 0.15em; padding: calc(var(--u) * 4) calc(var(--u) * 8); transform: rotate(6deg); }
+</style>

@@ -1,0 +1,9 @@
+{
+  "_note": "Build-time snapshot. After launch the homelab API serves this live at GET /music and the page falls back to this file.",
+  "nowPlaying": { "title": "[Song]", "artist": "[Artist]", "playing": false, "lastPlayed": "[2h ago]" },
+  "topAlbums": [
+    { "title": "[Album]", "artist": "[Artist]", "url": "" },
+    { "title": "[Album]", "artist": "[Artist]", "url": "" },
+    { "title": "[Album]", "artist": "[Artist]", "url": "" }
+  ]
+}

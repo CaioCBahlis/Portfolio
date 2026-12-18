@@ -1,0 +1,38 @@
+# Everything on the page that isn't a record, a book, a post or a photo.
+name: Caio
+title: Software Engineer
+description: "[One sentence for search results and link previews.]"
+currentlyBuilding: "[what you're working on now]"
+heroCommands:
+  - make prototype --fast
+  - git commit -m "it works (mostly)"
+  - ./build [what you're working on now]
+  - sudo fix-everything
+  - caio --open-to work
+email: "[you@example.com]"
+socials:
+  linkedin: "[https://www.linkedin.com/in/...]"
+  github: "[https://github.com/...]"
+resume: "[/resume.pdf]"
+about:
+  # Pre-filled from what Caio has said before; check before launch.
+  facts:
+    - { label: BASED IN, value: "Tampa, FL" }
+    - { label: STUDYING, value: "CS & Math · USF" }
+    - { label: GRADUATING, value: "May 2027" }
+    - { label: LOOKING FOR, value: "[Internships / full-time, area]" }
+    - { label: LANGUAGES, value: "[English · Portuguese?]" }
+  lead: "creating stuff"
+  paragraphs:
+    - "[Paragraph one: who you are and how you got into computers. Where you grew up, the first thing you built.]"
+    - "[Paragraph two: what you do now, and the thread that ties it together.]"
+    - "[Paragraph three: what you want to build next and what kind of team you want to do it with.]"
+  interests:
+    - { name: Computers, note: "building, breaking, homelab" }
+    - { name: Music, note: "Pearl Jam · The Black Keys · piano · Rachmaninoff" }
+    - { name: Games, note: "Pokémon · Zelda" }
+    - { name: Feynman, note: "the books, the lectures, the attitude" }
+    - { name: Math & physics, note: "for fun, honestly" }
+    - { name: Gym, note: "[split]" }
+    - { name: Biking, note: "[miles / routes]" }
+  photoCaption: "[me, somewhere I like]"

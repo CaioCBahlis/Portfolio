@@ -1,0 +1,74 @@
+---
+import SectionHead from './ui/SectionHead.astro';
+import music from '../data/music.json';
+import { isLink } from '../lib/format';
+
+const np = music.nowPlaying;
+---
+
+<section id="music" class="s-white" aria-labelledby="music-title">
+  <div class="wrap">
+    <SectionHead number="05" kicker="listening" title="Music" note="(what I have on)" id="music-title" />
+    <div class="low">
+      <div class="col">
+        <div class="lbl"><span>Listening now</span><em>from Spotify</em></div>
+        <div class="np">
+          <div class="art" aria-hidden="true"><span /></div>
+          <div class="txt">
+            <span class="live">{np.playing ? 'NOW PLAYING · SPOTIFY' : `LAST PLAYED · ${np.lastPlayed}`}</span>
+            <strong>{np.title}</strong>
+            <span class="artist">{np.artist}</span>
+            {np.playing && <span class="eq" aria-hidden="true"><i /><i /><i /><i /></span>}
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="lbl"><span>Top 3 albums this month</span></div>
+        <ol class="albums">
+          {
+            music.topAlbums.map((a) => {
+              const inner = (
+                <>
+                  <span class="cover" aria-hidden="true"><span /></span>
+                  <strong>{a.title}</strong>
+                  <span class="artist">{a.artist}</span>
+                </>
+              );
+              return <li>{isLink(a.url) ? <a href={a.url}>{inner}</a> : <div>{inner}</div>}</li>;
+            })
+          }
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .low { display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: end; }
+  .col { display: flex; flex-direction: column; gap: 10px; }
+  .lbl { display: flex; align-items: baseline; gap: 12px; margin-top: 8px; }
+  .lbl span { font-family: var(--f-mono); font-size: 15px; text-transform: uppercase; letter-spacing: 0.1em; }
+  .lbl em { font-family: var(--f-hand); font-style: normal; font-size: 20px; color: var(--muted); }
+  .np { display: flex; gap: 16px; align-items: center; background: #141414; color: #fff; padding: 14px 18px 14px 14px; clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%); box-shadow: 6px 6px 0 var(--orange); }
+  .art, .cover { width: 84px; height: 84px; flex: none; background: #2b2b2b; display: flex; align-items: center; justify-content: center; clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%); }
+  .art span, .cover span { width: 60%; height: 60%; border-radius: 50%; background: radial-gradient(circle, var(--orange) 0 18%, #141414 19% 100%); }
+  .txt { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .live { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.12em; color: var(--orange); }
+  .txt strong { font-family: var(--f-display); font-size: 22px; }
+  .artist { font-size: 14px; color: var(--muted); }
+  .np .artist { color: #bdbdbd; }
+  .eq { display: inline-flex; gap: 3px; align-items: flex-end; height: 16px; }
+  .eq i { width: 4px; height: 100%; background: var(--orange); transform-origin: bottom; animation: eqb 0.9s ease-in-out infinite alternate; }
+  .eq i:nth-child(2) { animation-delay: -0.7s; }
+  .eq i:nth-child(3) { animation-delay: -0.4s; }
+  .eq i:nth-child(4) { animation-delay: -0.9s; }
+  @keyframes eqb { from { transform: scaleY(0.2); } to { transform: scaleY(1); } }
+  .albums { list-style: none; margin: 0; padding: 0; display: flex; gap: 16px; }
+  .albums li > * { display: flex; flex-direction: column; gap: 6px; width: 118px; }
+  .albums .cover { width: 118px; height: 118px; }
+  .albums strong { font-size: 15px; }
+  @media (max-width: 760px) {
+    .low { grid-template-columns: 1fr; }
+    .albums { overflow-x: auto; }
+  }
+</style>

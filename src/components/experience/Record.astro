@@ -1,0 +1,67 @@
+---
+/** One framed record on the timeline. It is a link to its booklet, so it works without JS too. */
+import type { CollectionEntry } from 'astro:content';
+import Cover from './Cover.astro';
+import Disc from '../ui/Disc.astro';
+
+interface Props { entry: CollectionEntry<'experience'>; dialogId: string; }
+const { entry, dialogId } = Astro.props;
+const e = entry.data;
+---
+
+<a href={`#${dialogId}`} data-open={dialogId} class:list={['rec', e.featured && 'featured']} style={`--r:${e.tilt}deg`} aria-haspopup="dialog">
+  <span class="visually-hidden">Open the booklet for {e.role} at {e.company}</span>
+  <div class="crk" aria-hidden="true">
+    <svg class="hanger" width="120" height="44" viewBox="0 0 120 44"><path d="M8 44 L60 6 L112 44" fill="none" stroke="#141414" stroke-width="2" /><circle cx="60" cy="6" r="5" fill="#141414" /></svg>
+    <span class="otag">OPEN ↗</span>
+    <div class="frame">
+      <div class="stage">
+        <div class="dsc"><Disc size={230} finish={e.disc} label={e.label} labelColour={e.accent === 'orange' ? 'orange' : 'white'} /></div>
+        <div class="cv"><Cover exp={e} /></div>
+      </div>
+      {
+        e.plaque && (
+          <div class="award">
+            <span>{e.plaque.presentedTo}</span>
+            <strong>{e.plaque.line}</strong>
+          </div>
+        )
+      }
+      <div class="brass">
+        <strong>{e.company}</strong>
+        <span>{e.role} · {e.start}</span>
+      </div>
+    </div>
+  </div>
+</a>
+
+<style>
+  .rec { display: block; color: #141414; text-decoration: none; transition: transform 0.25s ease; padding-bottom: 34px; }
+  .rec:hover { text-decoration: none; }
+  .rec:focus-visible { outline: none; }
+  .rec:focus-visible .frame { outline: 4px solid #fff; outline-offset: 4px; }
+  .crk { position: relative; display: flex; flex-direction: column; align-items: center; transform: rotate(var(--r)); transform-origin: 50% 0; transition: transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }
+  .rec:hover .crk, .rec:focus-visible .crk { transform: rotate(0) translateY(-6px); }
+  .hanger { display: block; margin-bottom: -4px; }
+  .otag { position: absolute; right: -16px; top: 34px; z-index: 4; background: var(--orange); color: #141414; border: 2px solid #141414; box-shadow: 3px 3px 0 #141414; font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.14em; padding: 5px 10px; font-weight: 700; transition: transform 0.3s; }
+  .rec:hover .otag { transform: translateY(-4px) rotate(-3deg); }
+  .frame { --w: 285px; border: 14px solid #141414; background: #f7f5f0; padding: 20px 20px 16px; box-shadow: 8px 10px 0 rgba(20, 20, 20, 0.35), inset 0 0 0 2px #bdbdbd; display: flex; flex-direction: column; align-items: center; gap: 12px; transition: box-shadow 0.3s; max-width: 100%; }
+  .featured .frame { --w: 361px; border-width: 18px; padding: 26px 26px 22px; }
+  .rec:hover .frame { box-shadow: 12px 16px 0 rgba(20, 20, 20, 0.35), inset 0 0 0 2px #bdbdbd, 0 0 0 4px #fff; }
+  .stage { position: relative; width: var(--w); max-width: 100%; aspect-ratio: 3 / 2; container-type: inline-size; }
+  .cv { position: absolute; left: 0; top: 0; width: 66.67cqw; aspect-ratio: 1; container-type: inline-size; box-shadow: 4px 4px 0 rgba(20, 20, 20, 0.25); }
+  .dsc { position: absolute; right: 0; top: 2.8cqw; width: 61cqw; transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .dsc :global(svg) { display: block; width: 100%; height: auto; }
+  .rec:hover .dsc, .rec:focus-visible .dsc { transform: translateX(14cqw); }
+  .rec:hover .dsc :global(svg) { animation: spin 2.4s linear infinite; }
+  .award { background: #141414; color: #fff; padding: 8px 18px; display: flex; flex-direction: column; align-items: center; gap: 2px; box-shadow: inset 0 0 0 2px #5c5c5c; }
+  .award span { font-family: var(--f-mono); font-size: 10px; letter-spacing: 0.24em; color: #bdbdbd; }
+  .award strong { font-family: var(--f-display); font-size: 15px; letter-spacing: 0.06em; color: var(--orange); }
+  .brass { margin-bottom: -34px; position: relative; z-index: 2; background: linear-gradient(180deg, #e9e2cf, #cbbf9e); padding: 6px 12px; border: 1px solid #8c7a4a; display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 150px; text-align: center; }
+  .brass strong { font-family: var(--f-display); font-size: 15px; letter-spacing: 0.04em; text-transform: uppercase; }
+  .brass span { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.1em; }
+  @media (prefers-reduced-motion: reduce) {
+    .crk, .dsc, .rec { transition: none; }
+    .rec:hover .dsc :global(svg) { animation: none; }
+  }
+</style>
