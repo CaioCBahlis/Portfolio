@@ -48,7 +48,8 @@ tracks of the last four weeks. Spotify refresh tokens expire after six months. W
 the API logs "refresh token expired" and needs a new `SPOTIFY_REFRESH_TOKEN`.
 
 `compose.yaml` publishes no ports. nginx joins the `portfolio_internal` network as an external
-network and proxies to `portfolio:8080`. Postgres is `db:5432`, and the API applies
+network and proxies to `portfolio:8080`. On the homelab, `compose.tunnel.yaml` also opens
+`127.0.0.1:8080` for the `cloudflared` running on the host. Postgres is `db:5432`, and the API applies
 `api/migrations/*.sql` when it starts. `POSTGRES_PASSWORD` only applies when the `pgdata` volume is first created.
 
 ## Where the words live
