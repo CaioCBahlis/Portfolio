@@ -15,6 +15,21 @@ function current(): HTMLDialogElement | undefined {
   for (const d of dialogs.values()) if (d.open) return d;
 }
 
+/** Tell a booklet's record how far it is from the middle of the dialog, where its opening animation starts. */
+function aimRecord(dialog: HTMLDialogElement) {
+  const record = dialog.querySelector<HTMLElement>('.brec');
+  if (!record) return;
+  // Offsets, not getBoundingClientRect: the record is already being transformed by the animation.
+  let x = record.offsetWidth / 2;
+  let y = record.offsetHeight / 2;
+  for (let el: HTMLElement | null = record; el && el !== dialog; el = el.offsetParent as HTMLElement | null) {
+    x += el.offsetLeft;
+    y += el.offsetTop;
+  }
+  record.style.setProperty('--fly-x', `${dialog.clientWidth / 2 - x}px`);
+  record.style.setProperty('--fly-y', `${dialog.clientHeight / 2 - y}px`);
+}
+
 function show(id: string) {
   const next = dialogs.get(id);
   const open = current();
@@ -23,6 +38,7 @@ function show(id: string) {
     next.showModal();
     document.documentElement.classList.add('modal-open');
     next.scrollTop = 0;
+    aimRecord(next);
   }
 }
 

@@ -89,6 +89,24 @@ const titleId = `${dialogId}-title`;
   .sleeve { position: relative; width: 230px; height: 150px; flex: none; }
   .brec { position: absolute; left: 88px; top: 5px; }
   .brec :global(.vspin) { animation: spin 6s linear infinite; display: block; }
+
+  /* Opening: the record pops up spinning mid-screen, flies to its sleeve, then the page rises in.
+     --fly-x / --fly-y (sleeve to dialog centre) are measured in dialogs.ts. */
+  dialog.booklet[open] { animation: fade 0.3s ease both; }
+  dialog[open] .brec { z-index: 3; animation: fly 1.1s cubic-bezier(0.5, 0, 0.2, 1) 0.3s both; }
+  dialog[open] .top { animation: rise 0.45s ease 1.1s both; }
+  dialog[open] .intro > :not(.sleeve) { animation: rise 0.45s ease 1.2s both; }
+  dialog[open] .book > section { animation: rise 0.45s ease 1.35s both; }
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+  @keyframes fly {
+    0% { transform: translate(var(--fly-x, 0), var(--fly-y, 0)) scale(0) rotate(0deg); }
+    25% { transform: translate(var(--fly-x, 0), var(--fly-y, 0)) scale(2.6) rotate(200deg); }
+    100% { transform: translate(0, 0) scale(1) rotate(360deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    dialog.booklet[open], dialog[open] .brec, dialog[open] .top, dialog[open] .intro > :not(.sleeve), dialog[open] .book > section { animation: none; }
+  }
   .mini { position: absolute; left: 0; top: 0; width: 150px; height: 150px; background: #fff; border: 2px solid #fff; display: flex; flex-direction: column; justify-content: flex-end; }
   .mini :global(img), .nologo { width: 100%; flex: 1; min-height: 0; object-fit: contain; display: flex; align-items: center; justify-content: center; padding: 6px; color: #5c5c5c; font-size: 12px; }
   .mini div { background: #fff; color: #141414; padding: 8px 10px; font-family: var(--f-display); font-size: 15px; font-weight: 700; border-top: 2px solid #141414; text-transform: uppercase; }
