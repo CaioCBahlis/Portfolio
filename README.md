@@ -14,6 +14,26 @@ npm run build    # astro check + static build into dist/
 Set `SITE_URL` (for example `https://example.com`) before a production build so canonical
 links, the sitemap, robots.txt and RSS use the real domain.
 
+## Backend
+
+`api/` is a small Go service (chi). It serves `GET /api/health`, `GET /api/music` and, in the
+container, the built site. It polls Spotify every 30 s for now playing and daily for the top 3
+albums, so visitors never hit Spotify. Copy `.env.example` to `.env` first.
+
+```sh
+just api         # API on http://localhost:8080; run `just dev` alongside it
+just test-api
+just up          # site + API + Postgres containers
+```
+
+Spotify has no top-albums endpoint: the top 3 are the albums with the most songs in your top 50
+tracks of the last four weeks. Spotify refresh tokens expire after six months. When that happens
+the API logs "refresh token expired" and needs a new `SPOTIFY_REFRESH_TOKEN`.
+
+`compose.yaml` publishes no ports. nginx joins the `portfolio_internal` network as an external
+network and proxies to `portfolio:8080`. Postgres is `db:5432`; nothing uses it until the
+guestbook. `POSTGRES_PASSWORD` only applies when the `pgdata` volume is first created.
+
 ## Where the words live
 
 Everything you'd edit is content, not code:
@@ -25,7 +45,7 @@ Everything you'd edit is content, not code:
 | Bookshelf (projects) | `src/content/projects/*.mdx` (body is the notebook write-up) |
 | Blog posts | `src/content/blog/*.md` (`draft: true` hides a post from builds) |
 | Photo wall | `src/content/photos/photos.yaml` + images in `src/assets/photos/` |
-| Now playing snapshot | `src/data/music.json` (fallback until the homelab `/music` endpoint exists) |
+| Now playing snapshot | `src/data/music.json` (shown when `/api/music` is unreachable) |
 
 Anything in `[square brackets]` is a placeholder carried over from the design. Links that are
 empty or still in brackets are not rendered as links.
@@ -45,7 +65,6 @@ empty or still in brackets are not rendered as links.
 - **Guestbook** form is shown but disabled. It needs the homelab API (M2). No sample notes are
   on the wall, on purpose.
 - **K2M exhibit** shows a recorded-session placeholder. The live REPL is post-launch.
-- **Music** reads a static snapshot. Live data waits on the homelab `/music` endpoint.
 - **OG image** (`public/og.png`) doesn't exist yet.
 - Not checked in a real browser yet, and no Lighthouse run.
 - Deploy (Cloudflare Pages) isn't set up.

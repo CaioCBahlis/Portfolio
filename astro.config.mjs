@@ -9,5 +9,7 @@ const site = process.env.SITE_URL ?? 'http://localhost:4321';
 export default defineConfig({
   site,
   integrations: [mdx(), sitemap()],
+  // `just api` runs the Go backend here; in production it serves the site itself.
+  vite: { server: { proxy: { '/api': 'http://localhost:8080' } } },
   build: { inlineStylesheets: 'auto' },
 });
