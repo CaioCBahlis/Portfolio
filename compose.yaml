@@ -9,6 +9,8 @@ services:
     image: portfolio
     restart: unless-stopped
     env_file: .env
+    environment:
+      POSTGRES_HOST: db
     depends_on:
       db:
         condition: service_healthy

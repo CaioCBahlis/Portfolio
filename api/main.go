@@ -32,11 +32,24 @@ func run() error {
 		go music.Run(ctx)
 	}
 
+	var notes noteStore
+	if url := databaseURL(); url == "" {
+		slog.Warn("POSTGRES_PASSWORD not set, /api/guestbook will return 503")
+	} else {
+		db, err := openDB(ctx, url)
+		if err != nil {
+			return err
+		}
+		defer db.Close()
+		notes = pgStore{db}
+	}
+
 	srv := &http.Server{
 		Addr:              ":" + cmp.Or(os.Getenv("PORT"), "8080"),
-		Handler:           newRouter(music, os.Getenv("STATIC_DIR")),
+		Handler:           newRouter(music, NewGuestbook(notes), os.Getenv("STATIC_DIR")),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
+	srv.RegisterOnShutdown(music.Close)
 	failed := make(chan error, 1)
 	go func() { failed <- srv.ListenAndServe() }()
 	slog.Info("listening", "addr", srv.Addr)

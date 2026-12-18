@@ -79,7 +79,7 @@ func TestRefreshBacksOff(t *testing.T) {
 		t.Fatalf("next refresh in %v, want 1h", got)
 	}
 	c = NewMusicCache(&stubSource{})
-	if got := c.refresh(context.Background()); got != 30*time.Second {
-		t.Fatalf("next refresh in %v, want 30s", got)
+	if got := c.refresh(context.Background()); got != 10*time.Second {
+		t.Fatalf("next refresh in %v, want 10s", got)
 	}
 }

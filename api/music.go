@@ -9,7 +9,7 @@ import (
 )
 
 const (
-	pollEvery   = 30 * time.Second
+	pollEvery   = 10 * time.Second
 	albumsEvery = 24 * time.Hour
 	staleAfter  = 5 * time.Minute
 	albumCount  = 3
@@ -33,12 +33,17 @@ type MusicCache struct {
 
 	mu       sync.RWMutex
 	music    Music
-	polledAt time.Time // last successful now-playing poll
-	albumsAt time.Time // last successful top-albums poll
+	polledAt time.Time     // last successful now-playing poll
+	albumsAt time.Time     // last successful top-albums poll
+	update   chan struct{} // closed and replaced after each poll
+
+	closed    chan struct{}
+	closeOnce sync.Once
 }
 
 func NewMusicCache(src musicSource) *MusicCache {
-	return &MusicCache{src: src, now: time.Now, music: Music{TopAlbums: []Album{}}}
+	return &MusicCache{src: src, now: time.Now, music: Music{TopAlbums: []Album{}},
+		update: make(chan struct{}), closed: make(chan struct{})}
 }
 
 // Get returns the cached music, and false until the first successful poll.
@@ -55,6 +60,24 @@ func (c *MusicCache) Get() (Music, bool) {
 	return m, !c.polledAt.IsZero()
 }
 
+// notify wakes the open streams.
+func (c *MusicCache) notify() {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	close(c.update)
+	c.update = make(chan struct{})
+}
+
+// updated returns a channel that closes after the next poll.
+func (c *MusicCache) updated() <-chan struct{} {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	return c.update
+}
+
+// Close ends the open streams, so the server can shut down.
+func (c *MusicCache) Close() { c.closeOnce.Do(func() { close(c.closed) }) }
+
 // Run polls until ctx is done.
 func (c *MusicCache) Run(ctx context.Context) {
 	for {
@@ -69,6 +92,7 @@ func (c *MusicCache) Run(ctx context.Context) {
 // refresh polls once, keeps the old data on failure, and returns how long to
 // wait before the next poll.
 func (c *MusicCache) refresh(ctx context.Context) time.Duration {
+	defer c.notify()
 	np, err := c.src.NowPlaying(ctx)
 	if err != nil {
 		return backoff(err)

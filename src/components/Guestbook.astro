@@ -13,9 +13,9 @@ const stickers = [
     <SectionHead number="07" kicker="say hi" title="Sign the guestbook" note="(stored on my homelab)" id="contact-title" />
     <div class="cols">
       <div class="left">
-        <p class="intro">Leave a note for the wall. It's saved on my homelab, and I approve each one before it goes up.</p>
-        <!-- Turns on in M2, when the homelab API is reachable. Posting goes to POST /guestbook. -->
-        <form class="card" aria-describedby="gb-soon" onsubmit="return false">
+        <p class="intro">Leave a note for the wall. It's saved on my homelab and goes up right away.</p>
+        <!-- The script enables the fields. Posting goes to POST /api/guestbook. -->
+        <form class="card" data-gb-form aria-describedby="gb-status">
           <fieldset disabled>
             <label><span class="visually-hidden">Name</span><input name="name" placeholder="Name" maxlength="40" required /></label>
             <label><span class="visually-hidden">Where are you from</span><input name="from" placeholder="Where are you from? (optional)" maxlength="40" /></label>
@@ -31,28 +31,34 @@ const stickers = [
             </div>
             <button type="submit">SIGN ↗</button>
           </fieldset>
-          <p id="gb-soon" class="soon">The guestbook opens once my homelab API is online.</p>
+          <p id="gb-status" class="status" role="status" data-gb-status></p>
         </form>
         <ol class="flow" aria-label="How a note goes up">
           <li class="a">✓ sent</li>
-          <li class="b">in review</li>
+          <li class="b">cleaned up</li>
           <li class="c">on the wall</li>
         </ol>
       </div>
       <div class="right">
         <div class="wallhead"><span>The wall</span><span class="meta">stored on my homelab · newest first</span></div>
-        <div class="wall">
-          <div class="mine">
-            <span class="kick">YOUR NOTE · PENDING</span>
-            <p>Your note shows up here while I review it.</p>
-            <span class="by">— you</span>
-          </div>
-          <p class="empty">No signatures yet. Be the first.</p>
-        </div>
+        <ol class="wall" data-gb-wall></ol>
+        <p class="empty" data-gb-empty>Loading the wall…</p>
+        <button type="button" class="older" data-gb-older hidden>LOAD OLDER</button>
+        <template data-gb-note>
+          <li class="note">
+            <span class="shape" aria-hidden="true" data-sticker></span>
+            <p data-note></p>
+            <span class="by"><span data-by></span> · <time data-time></time></span>
+          </li>
+        </template>
       </div>
     </div>
   </div>
 </section>
+
+<script>
+  import '../scripts/guestbook';
+</script>
 
 <style>
   .cols { display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-start; }
@@ -75,7 +81,9 @@ const stickers = [
   .star { background: var(--sun); clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
   button { background: #141414; color: #fff; border: 0; padding: 14px; cursor: pointer; font-family: var(--f-mono); letter-spacing: 0.15em; }
   button:disabled { cursor: not-allowed; opacity: 0.7; }
-  .soon { margin: 12px 0 0; font-size: 14px; color: #4a4a4a; }
+  .status { margin: 12px 0 0; font-size: 14px; color: #4a4a4a; }
+  .status:empty { display: none; }
+  .status[data-error] { color: #b00020; }
   .flow { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-family: var(--f-mono); font-size: 13px; }
   .flow li { padding: 6px 10px; }
   .flow li + li::before { content: '→'; margin: 0 10px 0 -10px; padding-right: 0; }
@@ -86,10 +94,12 @@ const stickers = [
   .wallhead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; }
   .wallhead span:first-child { font-family: var(--f-display); font-weight: 700; font-size: 22px; text-transform: uppercase; }
   .meta { font-family: var(--f-mono); font-size: 13px; }
-  .wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 20px; align-items: start; }
-  .mine { border: 3px dashed #141414; padding: 20px; min-height: 160px; display: flex; flex-direction: column; gap: 10px; transform: rotate(-1deg); }
-  .kick { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.15em; }
-  .mine p { margin: 0; font-family: var(--f-hand); font-size: 24px; line-height: 1.1; }
-  .by { font-size: 12px; margin-top: auto; }
-  .empty { margin: 0; font-family: var(--f-hand); font-size: 26px; align-self: center; }
+  .wall { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 20px; align-items: start; }
+  .note { background: #fff; color: #141414; border: 2px solid #141414; box-shadow: 5px 5px 0 #141414; padding: 18px; min-height: 160px; display: flex; flex-direction: column; gap: 10px; transform: rotate(-1deg); }
+  .note:nth-child(even) { transform: rotate(1deg); }
+  .note p { margin: 0; font-family: var(--f-hand); font-size: 24px; line-height: 1.1; overflow-wrap: anywhere; }
+  .by { font-size: 12px; margin-top: auto; overflow-wrap: anywhere; }
+  .empty { margin: 0; font-family: var(--f-hand); font-size: 26px; }
+  .older { align-self: flex-start; padding: 12px 18px; }
+  [hidden] { display: none; }
 </style>

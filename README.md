@@ -16,9 +16,24 @@ links, the sitemap, robots.txt and RSS use the real domain.
 
 ## Backend
 
-`api/` is a small Go service (chi). It serves `GET /api/health`, `GET /api/music` and, in the
-container, the built site. It polls Spotify every 30 s for now playing and daily for the top 3
-albums, so visitors never hit Spotify. Copy `.env.example` to `.env` first.
+`api/` is a small Go service (chi). It also serves the built site in the
+container. Copy `.env.example` to `.env` first.
+
+| Endpoint | What |
+| --- | --- |
+| `GET /api/health` | Liveness check |
+| `GET /api/music` | Now playing and the top 3 albums, from a cache |
+| `GET /api/music/stream` | The same as Server-Sent Events, pushed when it changes |
+| `GET /api/guestbook?cursor=` | Notes, newest first, 6 per page |
+| `POST /api/guestbook` | Add a note (JSON: `name`, `from`, `note`, `sticker`) |
+
+The server polls Spotify every 10 s for now playing and daily for albums, so visitors never hit
+Spotify.
+
+Guestbook notes go on the wall without a review. The server first strips HTML tags, control and
+invisible characters, then rejects links, long text and more than 3 notes an hour from one
+visitor. It tells visitors apart by Cloudflare's `CF-Connecting-IP` header, so nginx must pass it
+on (it does by default). `just notes` lists notes and `just delete-note <id>` removes one.
 
 ```sh
 just watch       # site + Go API with live reload, on http://localhost:4321
@@ -33,8 +48,8 @@ tracks of the last four weeks. Spotify refresh tokens expire after six months. W
 the API logs "refresh token expired" and needs a new `SPOTIFY_REFRESH_TOKEN`.
 
 `compose.yaml` publishes no ports. nginx joins the `portfolio_internal` network as an external
-network and proxies to `portfolio:8080`. Postgres is `db:5432`; nothing uses it until the
-guestbook. `POSTGRES_PASSWORD` only applies when the `pgdata` volume is first created.
+network and proxies to `portfolio:8080`. Postgres is `db:5432`, and the API applies
+`api/migrations/*.sql` when it starts. `POSTGRES_PASSWORD` only applies when the `pgdata` volume is first created.
 
 ## Where the words live
 
@@ -64,8 +79,7 @@ empty or still in brackets are not rendered as links.
 
 ## Not done yet
 
-- **Guestbook** form is shown but disabled. It needs the homelab API (M2). No sample notes are
-  on the wall, on purpose.
+- **Guestbook** has no Turnstile check or word filter yet.
 - **K2M exhibit** shows a recorded-session placeholder. The live REPL is post-launch.
 - **OG image** (`public/og.png`) doesn't exist yet.
 - Not checked in a real browser yet, and no Lighthouse run.

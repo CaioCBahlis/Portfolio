@@ -1,6 +1,14 @@
-# Used by `just all`: opens the app on this machine only. The server runs
+# Used by `just all`, `just watch` and `just api`: opens the app and the
+# database on this machine only. The server runs
 # compose.yaml alone, which publishes no ports.
 services:
   portfolio:
     ports:
       - "127.0.0.1:8080:8080"
+  db:
+    ports:
+      - "127.0.0.1:5433:5432"
+    # Docker cannot publish ports from an internal network alone.
+    networks:
+      - portfolio_internal
+      - egress

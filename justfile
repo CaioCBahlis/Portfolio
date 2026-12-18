@@ -1,11 +1,14 @@
 set dotenv-load
 
+local := "docker compose -f compose.yaml -f compose.local.yaml"
+export POSTGRES_PORT := "5433" # on this machine; 5432 is often taken
+
 default:
     @just --list
 
 # Run everything in containers (site, API, Postgres) on http://localhost:8080
 all:
-    docker compose -f compose.yaml -f compose.local.yaml up -d --build --wait
+    {{local}} up -d --build --wait
     @echo "Running on http://localhost:8080 (stop with: just down)"
 
 # Live-reload the site and the Go API together on http://localhost:4321
@@ -13,7 +16,7 @@ all:
 watch: dev watch-api
 
 # Live-reload the Go API only, on :8080
-watch-api:
+watch-api: db
     cd api && go run github.com/air-verse/air@v1.68.0
 
 # Install dependencies
@@ -25,8 +28,20 @@ dev: install
     npm run dev
 
 # Run the Go API on :8080 (reads .env; `just dev` proxies /api to it)
-api:
+api: db
     cd api && go run .
+
+# Start only Postgres, on localhost:5433
+db:
+    {{local}} up -d --wait db
+
+# Show the latest guestbook notes
+notes:
+    docker compose exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT id, created_at::timestamp(0), name, city, note FROM guestbook_notes ORDER BY id DESC LIMIT 20"'
+
+# Take a note off the wall: just delete-note 12
+delete-note id:
+    docker compose exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "DELETE FROM guestbook_notes WHERE id = $1::bigint RETURNING id, name, note"' sh '{{id}}'
 
 # Run the Go tests
 test-api:

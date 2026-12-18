@@ -1,5 +1,5 @@
-// Replaces the build-time music snapshot with live data from the API. If the API
-// is down, the snapshot stays.
+// Replaces the build-time music snapshot with live data. The server pushes changes
+// over Server-Sent Events. If the API is down, the snapshot stays.
 interface Item { title: string; artist: string; url: string; cover: string }
 interface Music {
   nowPlaying: (Item & { playing: boolean; playedAt?: string }) | null;
@@ -27,23 +27,24 @@ function ago(iso: string): string {
   return `${Math.floor(mins / (60 * 24))}d ago`;
 }
 
-async function update() {
-  if (!section || document.hidden) return;
-  const res = await fetch('/api/music').catch(() => null);
-  if (!res?.ok) return;
-  const music: Music = await res.json();
+let lastPlayed: string | undefined;
 
+function showAgo() {
+  if (lastPlayed) section!.querySelector('[data-live]')!.textContent = `LAST PLAYED · ${ago(lastPlayed)}`;
+}
+
+function show(music: Music) {
   const np = music.nowPlaying;
   if (np) {
-    const box = section.querySelector<HTMLElement>('[data-np]')!;
+    const box = section!.querySelector<HTMLElement>('[data-np]')!;
     fill(box, np);
-    box.querySelector('[data-live]')!.textContent = np.playing
-      ? 'NOW PLAYING · SPOTIFY'
-      : `LAST PLAYED · ${np.playedAt ? ago(np.playedAt) : 'SPOTIFY'}`;
+    box.querySelector('[data-live]')!.textContent = np.playing ? 'NOW PLAYING · SPOTIFY' : 'LAST PLAYED · SPOTIFY';
     box.querySelector<HTMLElement>('[data-eq]')!.hidden = !np.playing;
+    lastPlayed = np.playing ? undefined : np.playedAt;
+    showAgo();
   }
   if (music.topAlbums.length > 0) {
-    section.querySelectorAll<HTMLElement>('[data-album]').forEach((li, i) => {
+    section!.querySelectorAll<HTMLElement>('[data-album]').forEach((li, i) => {
       const album = music.topAlbums[i];
       li.hidden = !album;
       if (album) fill(li, album);
@@ -51,6 +52,35 @@ async function update() {
   }
 }
 
-update();
-setInterval(update, 30_000);
-document.addEventListener('visibilitychange', update);
+let stream: EventSource | undefined;
+let retry: number | undefined;
+
+function disconnect() {
+  clearTimeout(retry);
+  stream?.close();
+  stream = undefined;
+}
+
+// The server sends the current state on connect, then every change.
+function connect() {
+  disconnect();
+  stream = new EventSource('/api/music/stream');
+  stream.onmessage = (e) => show(JSON.parse(e.data));
+  stream.onerror = async () => {
+    // The browser reconnects by itself unless the server answered with an error.
+    if (stream?.readyState !== EventSource.CLOSED) return;
+    retry = window.setTimeout(connect, 30_000);
+    const res = await fetch('/api/music').catch(() => null);
+    if (res?.ok) show(await res.json());
+  };
+}
+
+if (section) {
+  // Hidden tabs hold no connection. Coming back reconnects and catches up.
+  const sync = () => (document.hidden ? disconnect() : connect());
+  sync();
+  document.addEventListener('visibilitychange', sync);
+  setInterval(showAgo, 60_000);
+}
+
+export {}; // a module, so its names stay out of the global scope

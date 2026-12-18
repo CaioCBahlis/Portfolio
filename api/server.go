@@ -14,11 +14,13 @@ import (
 
 // newRouter serves the API under /api and, when staticDir is set, the Astro
 // build everywhere else.
-func newRouter(music *MusicCache, staticDir string) http.Handler {
+func newRouter(music *MusicCache, guestbook *Guestbook, staticDir string) http.Handler {
 	r := chi.NewRouter()
-	r.Use(middleware.Recoverer, middleware.GetHead, middleware.Timeout(15*time.Second))
+	r.Use(middleware.Recoverer, middleware.GetHead)
 
+	r.Get("/api/music/stream", music.stream) // long-lived, so no timeout
 	r.Route("/api", func(r chi.Router) {
+		r.Use(middleware.Timeout(15 * time.Second))
 		r.Get("/health", func(w http.ResponseWriter, _ *http.Request) {
 			writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
 		})
@@ -31,6 +33,8 @@ func newRouter(music *MusicCache, staticDir string) http.Handler {
 			w.Header().Set("Cache-Control", "public, max-age=15")
 			writeJSON(w, http.StatusOK, m)
 		})
+		r.Get("/guestbook", guestbook.list)
+		r.Post("/guestbook", guestbook.post)
 	})
 
 	if staticDir != "" {
