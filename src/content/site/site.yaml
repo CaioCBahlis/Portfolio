@@ -9,10 +9,10 @@ heroCommands:
   - ./build [what you're working on now]
   - sudo fix-everything
   - caio --open-to work
-email: "[you@example.com]"
+email: "cbahlis@proton.me"
 socials:
-  linkedin: "[https://www.linkedin.com/in/...]"
-  github: "[https://github.com/...]"
+  linkedin: "https://www.linkedin.com/in/cbahlis/"
+  github: "https://github.com/CaioCBahlis"
 resume: "[/resume.pdf]"
 about:
   # Pre-filled from what Caio has said before; check before launch.
