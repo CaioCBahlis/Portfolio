@@ -1,11 +1,9 @@
 ---
 // The visitors' playlist under Music, in three designs while Caio picks one:
 // p1 tracklist, p2 mixtape, p4 jukebox. All three share the markup hooks
-// (data-pl-*) that scripts/playlist.ts drives. Each is rendered; the chosen one
-// shows, and ?pv=p1|p2|p4 in the address swaps it before the script starts.
-export type PlaylistVariant = 'p1' | 'p2' | 'p4';
-interface Props { variant: PlaylistVariant }
-const { variant } = Astro.props;
+// (data-pl-*) that scripts/playlist.ts drives. All show, stacked; ?pv=p1|p2|p4
+// in the address leaves just that one, before the script starts.
+type PlaylistVariant = 'p1' | 'p2' | 'p4';
 
 const designs = {
   p1: { tagline: 'add a song, everyone can hear it', add: 'ADD +', done: 'ADDED ✓', placeholder: 'Start typing a song or artist…' },
@@ -19,7 +17,7 @@ const order: PlaylistVariant[] = ['p1', 'p2', 'p4'];
   order.map((v) => {
     const d = designs[v];
     return (
-      <div class:list={['pl', v]} data-pl data-pl-variant={v} data-add={d.add} data-done={d.done} hidden={v !== variant}>
+      <div class:list={['pl', v]} data-pl data-pl-variant={v} data-add={d.add} data-done={d.done}>
         <div class="lbl"><span>Visitors' playlist</span><em>{d.tagline}</em></div>
         <div class="cols">
           <div class="pick">
@@ -68,7 +66,7 @@ const order: PlaylistVariant[] = ['p1', 'p2', 'p4'];
 }
 
 <script is:inline>
-  // Lets Caio compare designs on the real page: ?pv=p1, ?pv=p2 or ?pv=p4.
+  // Lets Caio see one design alone on the real page: ?pv=p1, ?pv=p2 or ?pv=p4.
   (function () {
     var pick = new URLSearchParams(location.search).get('pv');
     if (!pick || !document.querySelector('[data-pl-variant="' + pick + '"]')) return;

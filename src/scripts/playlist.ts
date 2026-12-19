@@ -115,17 +115,22 @@ function setup(root: HTMLElement) {
     }
     button.textContent = doneLabel;
     button.setAttribute('data-done', '');
+    document.dispatchEvent(new CustomEvent<Song>('pl:added', { detail: reply }));
+    root.setAttribute('data-playing', '');
+    window.setTimeout(() => root.removeAttribute('data-playing'), 2400);
+    say(`“${song.title}” is on the playlist. It shows up on Spotify within a minute.`);
+  }
+
+  // Every design on the page lists a new song, whichever one it was added from.
+  document.addEventListener('pl:added', (e) => {
     list.querySelectorAll('[data-new]').forEach((el) => el.removeAttribute('data-new'));
-    const li = row(reply);
+    const li = row((e as CustomEvent<Song>).detail);
     li.setAttribute('data-new', '');
     list.prepend(li);
     total++;
     renumber();
     empty.hidden = true;
-    root.setAttribute('data-playing', '');
-    window.setTimeout(() => root.removeAttribute('data-playing'), 2400);
-    say(`“${song.title}” is on the playlist. It shows up on Spotify within a minute.`);
-  }
+  });
 
   // Results show up while typing. Waiting for a pause, skipping one-letter
   // queries, cancelling stale requests and remembering answers keeps this to a
@@ -204,7 +209,7 @@ function setup(root: HTMLElement) {
   load();
 }
 
-// Only the design on show runs (the others are hidden while Caio picks one).
+// Only designs on show run (?pv= hides the others).
 document.querySelectorAll<HTMLElement>('[data-pl]').forEach((root) => {
   if (!root.hidden) setup(root);
 });

@@ -1,12 +1,9 @@
 ---
 import SectionHead from './ui/SectionHead.astro';
-import VisitorsPlaylist, { type PlaylistVariant } from './VisitorsPlaylist.astro';
+import VisitorsPlaylist from './VisitorsPlaylist.astro';
 import music from '../data/music.json';
 import { isLink } from '../lib/format';
 
-// Which visitors' playlist design to show. While picking, ?pv=p1|p2|p4 on the
-// page swaps it in the browser (see VisitorsPlaylist.astro).
-const playlistVariant: PlaylistVariant = 'p1';
 const np = music.nowPlaying;
 const art = (cover: string) => (cover ? `background-image: url("${cover}")` : undefined);
 ---
@@ -44,7 +41,7 @@ const art = (cover: string) => (cover ? `background-image: url("${cover}")` : un
         </ol>
       </div>
     </div>
-    <VisitorsPlaylist variant={playlistVariant} />
+    <VisitorsPlaylist />
   </div>
 </section>
 
