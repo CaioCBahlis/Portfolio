@@ -2,8 +2,8 @@
 order: 3
 company: Moffitt Cancer Center
 role: Machine Learning Researcher
-start: "[YEAR]"
-end: "[YEAR]"
+start: AUG 2025
+end: AUG 2026
 logo: ../../assets/logos/moffitt.jpg
 label: [MOFFITT, CANCER, CENTER]
 tilt: 3.5
