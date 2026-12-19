@@ -1,6 +1,7 @@
 set dotenv-load
 
 local := "docker compose -f compose.yaml -f compose.local.yaml"
+server := "caio@inyourhouseilongtobe.taile93bba.ts.net"
 export POSTGRES_PORT := "5433" # on this machine; 5432 is often taken
 
 default:
@@ -50,6 +51,11 @@ test-api:
 # Same containers as on the server: no ports published, nginx reaches them
 up:
     docker compose up -d --build
+
+# Send this folder to the homelab, then rebuild and restart the live site there
+re-deploy:
+    rsync -az --delete --exclude=.git --exclude='.env*' --exclude=.DS_Store --exclude=.claude --exclude=/node_modules --exclude=/dist --exclude=/.astro --exclude=/api/tmp ./ {{server}}:portfolio/
+    ssh {{server}} 'cd portfolio && docker compose up -d --build --wait && curl -fsS http://localhost:8080/api/health'
 
 # Stop the containers started by `all` or `up` (the database volume is kept)
 down:

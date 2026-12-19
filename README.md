@@ -40,6 +40,7 @@ just watch       # site + Go API with live reload, on http://localhost:4321
 just all         # site + API + Postgres in containers, on http://localhost:8080
 just down        # stop the containers
 just test-api
+just re-deploy   # send this folder to the homelab and restart the live site
 just up          # what the server runs: same containers, no published ports
 ```
 
