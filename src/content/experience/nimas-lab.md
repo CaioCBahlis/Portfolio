@@ -2,8 +2,8 @@
 order: 6
 company: Nima's Lab
 role: AI Security Researcher
-start: "[YEAR]"
-end: "[YEAR]"
+start: AUG 2026
+end: now
 logo: ../../assets/logos/aims.png
 label: ["NIMA'S", LAB]
 tilt: -3.5

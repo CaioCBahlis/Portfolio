@@ -1,6 +1,8 @@
+/** "MAY 2026 – AUG 2026". It can only wrap after the dash, never inside a date. */
 export function years(e: { start: string; end?: string | undefined }): string {
-  if (!e.end) return e.start;
-  return `${e.start} – ${e.end.toLowerCase() === 'now' ? 'NOW' : e.end}`;
+  const keep = (date: string) => date.replaceAll(' ', '\u00a0');
+  if (!e.end) return keep(e.start);
+  return `${keep(e.start)}\u00a0– ${e.end.toLowerCase() === 'now' ? 'NOW' : keep(e.end)}`;
 }
 
 export const pad2 = (n: number) => String(n).padStart(2, '0');

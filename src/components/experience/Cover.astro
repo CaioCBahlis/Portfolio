@@ -18,7 +18,7 @@ const { exp } = Astro.props;
         <span class="logo empty">[logo]</span>
       )
     }
-    <span class="yrs">{years(exp)}</span>
+    <span class:list={['yrs', exp.featured && 'below']}>{years(exp)}</span>
   </div>
   <div class="names">
     <div class:list={['company', !exp.logo && 'big']}>{exp.company}</div>
@@ -35,7 +35,8 @@ const { exp } = Astro.props;
   .logo { width: calc(var(--u) * 110); height: calc(var(--u) * 110); flex: none; display: block; object-fit: contain; }
   .logo.fit-cover { object-fit: cover; border: 1.5px solid #141414; }
   .logo.empty { border: 2px dashed #bdbdbd; display: flex; align-items: center; justify-content: center; color: #5c5c5c; font-size: calc(var(--u) * 11); }
-  .yrs { font-family: var(--f-mono); font-size: calc(var(--u) * 11); letter-spacing: 0.1em; color: #5c5c5c; white-space: nowrap; }
+  .yrs { font-family: var(--f-mono); font-size: calc(var(--u) * 11); letter-spacing: 0.1em; color: #5c5c5c; text-align: right; }
+  .yrs.below { margin-top: calc(var(--u) * 34); } /* clears the FEATURED tag */
   .names { margin-top: auto; padding: 0 calc(var(--u) * 16) calc(var(--u) * 14); }
   .company { font-family: var(--f-display); font-size: calc(var(--u) * 24); font-weight: 700; line-height: 0.95; text-transform: uppercase; }
   .company.big { font-size: calc(var(--u) * 30); }
