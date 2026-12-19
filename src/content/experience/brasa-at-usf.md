@@ -2,7 +2,7 @@
 order: 5
 company: Brasa at USF
 role: Lead Software Developer
-start: MAY 2026
+start: MAY 2025
 end: SEP 2026
 logo: ../../assets/logos/brasa.jpg
 label: [BRASA AT, USF]

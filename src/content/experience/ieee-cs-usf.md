@@ -1,5 +1,5 @@
 ---
-order: 4
+order: 6
 company: IEEE-CS USF
 role: Tech Leader
 start: "[YEAR]"

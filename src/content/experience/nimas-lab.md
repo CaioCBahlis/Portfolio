@@ -1,5 +1,5 @@
 ---
-order: 6
+order: 1
 company: Nima's Lab
 role: AI Security Researcher
 start: AUG 2026

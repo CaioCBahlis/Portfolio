@@ -1,5 +1,5 @@
 ---
-order: 1
+order: 3
 company: USF Honors College
 role: Lead Software Engineer
 start: AUG 2025
