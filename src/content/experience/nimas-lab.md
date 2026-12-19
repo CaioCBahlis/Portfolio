@@ -4,6 +4,7 @@ company: Nima's Lab
 role: AI Security Researcher
 start: "[YEAR]"
 end: "[YEAR]"
+logo: ../../assets/logos/aims.png
 label: ["NIMA'S", LAB]
 tilt: -3.5
 oneLiner: "[One line: the research question.]"
