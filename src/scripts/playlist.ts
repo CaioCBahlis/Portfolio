@@ -49,7 +49,7 @@ if (root) {
     if (!page) {
       empty.hidden = false;
       empty.textContent = 'The playlist is offline right now. Try again later.';
-      form.querySelector('fieldset, button')?.setAttribute('disabled', '');
+      form.querySelector('input')?.setAttribute('disabled', '');
       return;
     }
     list.append(...page.songs.map(row));
@@ -92,23 +92,17 @@ if (root) {
     say(`“${song.title}” is on the playlist. It shows up on Spotify within a minute.`);
   }
 
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const q = new FormData(form).get('q')?.toString().trim() ?? '';
-    if (!q) return;
-    const button = form.querySelector('button')!;
-    button.disabled = true;
-    say('Searching…');
-    const res = await fetch(`/api/playlist/search?q=${encodeURIComponent(q)}`).catch(() => null);
-    const reply = await json(res);
-    button.disabled = false;
+  // Results show up while typing. Waiting for a pause, skipping one-letter
+  // queries, cancelling stale requests and remembering answers keeps this to a
+  // few calls a search; the server caches and caps the Spotify side too.
+  const input = form.querySelector<HTMLInputElement>('input[name="q"]')!;
+  const answers = new Map<string, Song[]>();
+  let pending: AbortController | undefined;
+  let timer: number | undefined;
+  let shown = '';
+
+  function showResults(songs: Song[]) {
     results.replaceChildren();
-    if (!res?.ok || !reply) {
-      say(reply?.error ?? 'Could not reach the homelab. Try again later.', true);
-      return;
-    }
-    const songs: Song[] = reply.songs;
-    say(songs.length ? '' : 'No songs found. Try other words.');
     for (const song of songs) {
       const li = row(song);
       const pick = document.createElement('button');
@@ -119,6 +113,57 @@ if (root) {
       li.append(pick);
       results.append(li);
     }
+  }
+
+  async function search(q: string) {
+    const key = q.toLowerCase();
+    if (key === shown) return;
+    pending?.abort();
+    const cached = answers.get(key);
+    if (cached) {
+      shown = key;
+      showResults(cached);
+      say(cached.length ? '' : 'No songs found. Try other words.');
+      return;
+    }
+    pending = new AbortController();
+    root!.setAttribute('data-searching', '');
+    const res = await fetch(`/api/playlist/search?q=${encodeURIComponent(q)}`, { signal: pending.signal }).catch(() => null);
+    if (res === null && pending.signal.aborted) return; // a newer search took over
+    root!.removeAttribute('data-searching');
+    const reply = await json(res);
+    if (!res?.ok || !reply) {
+      // Keep whatever results are showing; just say why these didn't come.
+      say(reply?.error ?? 'Could not reach the homelab. Try again later.', true);
+      return;
+    }
+    const songs: Song[] = reply.songs;
+    answers.set(key, songs);
+    shown = key;
+    showResults(songs);
+    say(songs.length ? '' : 'No songs found. Try other words.');
+  }
+
+  input.addEventListener('input', () => {
+    clearTimeout(timer);
+    const q = input.value.trim();
+    if (q.length < 2) {
+      pending?.abort();
+      root!.removeAttribute('data-searching');
+      results.replaceChildren();
+      shown = '';
+      say('');
+      return;
+    }
+    timer = window.setTimeout(() => search(q), 400);
+  });
+
+  // Enter searches right away.
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    clearTimeout(timer);
+    const q = input.value.trim();
+    if (q.length >= 2) search(q);
   });
 
   older.addEventListener('click', load);

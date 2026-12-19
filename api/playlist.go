@@ -21,7 +21,9 @@ import (
 const (
 	songsPerPage    = 8
 	songsPerHour    = 5  // added, per visitor
-	searchesPerHour = 30 // per visitor, cached answers included
+	searchesPerHour = 60 // Spotify searches per visitor; cached answers are free
+	searchesPerMin  = 30 // Spotify searches from everyone together
+	minQuery        = 2
 	searchResults   = 6  // Spotify allows at most 10
 	maxQuery        = 80
 	searchFor       = time.Hour // how long a search answer is kept
@@ -118,6 +120,7 @@ type Playlist struct {
 	seen     map[string]Song         // tracks from recent searches, by ID
 	added    map[string][]time.Time  // by visitor IP
 	searched map[string][]time.Time  // by visitor IP
+	recent   []time.Time             // Spotify searches in the last minute
 	restAt   time.Time               // when a Spotify rate limit ends
 
 	wake chan struct{}
@@ -180,17 +183,15 @@ func (p *Playlist) search(w http.ResponseWriter, r *http.Request) {
 	}
 	q := sanitize(r.URL.Query().Get("q"))
 	switch {
-	case q == "":
+	case utf8.RuneCountInString(q) < minQuery:
 		writeError(w, http.StatusBadRequest, "Type a song or an artist.")
 		return
 	case utf8.RuneCountInString(q) > maxQuery:
 		writeError(w, http.StatusBadRequest, "That search is too long.")
 		return
 	}
-	if !p.allow(p.searched, visitorIP(r), searchesPerHour) {
-		writeError(w, http.StatusTooManyRequests, "That's a lot of searches. Try again in a bit.")
-		return
-	}
+	// The site searches as visitors type, so only answers that cost a Spotify
+	// call count against the limits.
 	key := strings.ToLower(q)
 	p.mu.Lock()
 	cached, ok := p.searches[key]
@@ -199,6 +200,14 @@ func (p *Playlist) search(w http.ResponseWriter, r *http.Request) {
 	if !ok || p.now().Sub(cached.at) > searchFor {
 		if resting {
 			p.resting(w)
+			return
+		}
+		if !p.allow(p.searched, visitorIP(r), searchesPerHour) {
+			writeError(w, http.StatusTooManyRequests, "That's a lot of searches. Try again in a bit.")
+			return
+		}
+		if !p.allowGlobal() {
+			writeError(w, http.StatusServiceUnavailable, "Lots of people are searching. Try again in a few seconds.")
 			return
 		}
 		songs, err := p.src.SearchTracks(r.Context(), q, searchResults)
@@ -321,6 +330,22 @@ func (p *Playlist) allow(log map[string][]time.Time, ip string, limit int) bool 
 		return false
 	}
 	log[ip] = append(log[ip], p.now())
+	return true
+}
+
+// allowGlobal counts a Spotify search against the limit for everyone, so a
+// crowd of visitors typing at once cannot get the app blocked.
+func (p *Playlist) allowGlobal() bool {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	cutoff := p.now().Add(-time.Minute)
+	for len(p.recent) > 0 && p.recent[0].Before(cutoff) {
+		p.recent = p.recent[1:]
+	}
+	if len(p.recent) >= searchesPerMin {
+		return false
+	}
+	p.recent = append(p.recent, p.now())
 	return true
 }
 

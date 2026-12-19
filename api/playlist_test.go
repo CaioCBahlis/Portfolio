@@ -137,6 +137,31 @@ func TestSearchIsCachedAndCaseInsensitive(t *testing.T) {
 	}
 }
 
+func TestCachedSearchesAreFreeButSpotifySearchesAreCapped(t *testing.T) {
+	src := &fakeTracks{}
+	p := NewPlaylist(&memSongs{}, src, "pl")
+	h := playlistRouter(p)
+	for range 100 {
+		if w := search(h, "1.1.1.1", "same"); w.Code != 200 {
+			t.Fatalf("cached search: %d", w.Code)
+		}
+	}
+	for i := range searchesPerMin - 1 {
+		if w := search(h, fmt.Sprint(i), fmt.Sprint("q", i)); w.Code != 200 {
+			t.Fatalf("search %d: %d", i, w.Code)
+		}
+	}
+	if w := search(h, "9.9.9.9", "one too many"); w.Code != 503 {
+		t.Fatalf("over the global cap: %d", w.Code)
+	}
+	if src.searches != searchesPerMin {
+		t.Fatalf("asked Spotify %d times", src.searches)
+	}
+	if w := search(h, "1.1.1.1", "a"); w.Code != 400 {
+		t.Fatalf("one letter: %d", w.Code)
+	}
+}
+
 func TestAddedSongUsesSpotifyDetailsAndListsNewestFirst(t *testing.T) {
 	src, store := &fakeTracks{}, &memSongs{}
 	h := playlistRouter(NewPlaylist(store, src, "pl"))
@@ -218,11 +243,11 @@ func TestFiveSongsPerVisitorPerHour(t *testing.T) {
 func TestRateLimitPausesSpotifyCalls(t *testing.T) {
 	src := &fakeTracks{err: &RateLimitError{RetryAfter: 10 * time.Minute}}
 	h := playlistRouter(NewPlaylist(&memSongs{}, src, "pl"))
-	if w := search(h, "1.1.1.1", "a"); w.Code != 503 {
+	if w := search(h, "1.1.1.1", "aa"); w.Code != 503 {
 		t.Fatalf("status %d", w.Code)
 	}
 	src.err = nil
-	if w := search(h, "1.1.1.1", "b"); w.Code != 503 || src.searches != 1 {
+	if w := search(h, "1.1.1.1", "bb"); w.Code != 503 || src.searches != 1 {
 		t.Fatalf("status %d after %d searches", w.Code, src.searches)
 	}
 }

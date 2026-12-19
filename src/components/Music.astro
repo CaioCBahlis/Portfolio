@@ -45,8 +45,8 @@ const art = (cover: string) => (cover ? `background-image: url("${cover}")` : un
       <div class="crowd-cols">
         <div class="pick">
           <form class="find" data-pl-search role="search">
-            <label><span class="visually-hidden">Search Spotify for a song</span><input name="q" placeholder="Search a song or artist" maxlength="80" autocomplete="off" required /></label>
-            <button type="submit">SEARCH</button>
+            <label><span class="visually-hidden">Search Spotify for a song</span><input name="q" type="search" placeholder="Start typing a song or artist…" maxlength="80" autocomplete="off" enterkeyhint="search" /></label>
+            <span class="spin" aria-hidden="true"></span>
           </form>
           <label class="by"><span class="visually-hidden">Your name (optional)</span><input data-pl-by placeholder="Your name (optional)" maxlength="40" autocomplete="nickname" /></label>
           <ul class="songs results" data-pl-results aria-label="Search results"></ul>
@@ -106,7 +106,12 @@ const art = (cover: string) => (cover ? `background-image: url("${cover}")` : un
   .pick { flex: 0 1 420px; min-width: 260px; display: flex; flex-direction: column; gap: 12px; }
   .added { flex: 1 1 380px; min-width: 260px; display: flex; flex-direction: column; gap: 12px; }
   .find { display: flex; }
+  .find { position: relative; }
   .find label { flex: 1; }
+  .spin { position: absolute; right: 14px; top: 50%; width: 14px; height: 14px; margin-top: -7px; border: 2px solid #141414; border-right-color: transparent; border-radius: 50%; opacity: 0; }
+  [data-searching] .spin { opacity: 1; animation: spin 0.7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { [data-searching] .spin { animation: none; } }
   .crowd input { width: 100%; font: inherit; font-size: 16px; padding: 10px 12px; border: 2px solid #141414; background: #fff; color: #141414; }
   .crowd button { background: #141414; color: #fff; border: 2px solid #141414; padding: 10px 14px; cursor: pointer; font-family: var(--f-mono); letter-spacing: 0.15em; }
   .crowd button:disabled { cursor: not-allowed; opacity: 0.6; }
