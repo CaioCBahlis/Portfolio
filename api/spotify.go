@@ -19,6 +19,8 @@ import (
 // after six months, and only logging in again gets a new one.
 var ErrReauthorize = errors.New("spotify refresh token expired or revoked: authorize again and update SPOTIFY_REFRESH_TOKEN")
 
+const historyFor = 5 * time.Minute
+
 // RateLimitError is a 429 from Spotify.
 type RateLimitError struct{ RetryAfter time.Duration }
 
@@ -33,6 +35,8 @@ type NowPlaying struct {
 	Cover    string `json:"cover"`
 	Playing  bool   `json:"playing"`
 	PlayedAt string `json:"playedAt,omitempty"` // RFC 3339, only when not playing
+
+	remaining time.Duration // until the current song ends
 }
 
 type Album struct {
@@ -52,6 +56,9 @@ type Spotify struct {
 
 	accessToken string
 	expires     time.Time
+
+	lastPlayed   *NowPlaying // cached, nil once something plays
+	lastPlayedAt time.Time   // when it was fetched
 }
 
 func NewSpotify(clientID, clientSecret, refreshToken string) *Spotify {
@@ -87,10 +94,11 @@ type album struct {
 }
 
 type track struct {
-	Name    string   `json:"name"`
-	Artists []artist `json:"artists"`
-	Link    link     `json:"external_urls"`
-	Album   album    `json:"album"`
+	Name     string   `json:"name"`
+	Artists  []artist `json:"artists"`
+	Link     link     `json:"external_urls"`
+	Album    album    `json:"album"`
+	Duration int      `json:"duration_ms"`
 }
 
 func names(artists []artist) string {
@@ -122,6 +130,7 @@ func (t track) nowPlaying() *NowPlaying {
 func (s *Spotify) NowPlaying(ctx context.Context) (*NowPlaying, error) {
 	var current struct {
 		IsPlaying bool   `json:"is_playing"`
+		Progress  int    `json:"progress_ms"`
 		Item      *track `json:"item"`
 	}
 	if err := s.get(ctx, "/me/player/currently-playing", &current); err != nil {
@@ -130,7 +139,13 @@ func (s *Spotify) NowPlaying(ctx context.Context) (*NowPlaying, error) {
 	if current.IsPlaying && current.Item != nil {
 		np := current.Item.nowPlaying()
 		np.Playing = true
+		np.remaining = time.Duration(current.Item.Duration-current.Progress) * time.Millisecond
+		s.lastPlayed = nil
 		return np, nil
+	}
+	// While nothing plays the history rarely changes, so do not ask every time.
+	if s.lastPlayed != nil && s.now().Sub(s.lastPlayedAt) < historyFor {
+		return s.lastPlayed, nil
 	}
 
 	var recent struct {
@@ -147,6 +162,7 @@ func (s *Spotify) NowPlaying(ctx context.Context) (*NowPlaying, error) {
 	}
 	np := recent.Items[0].Track.nowPlaying()
 	np.PlayedAt = recent.Items[0].PlayedAt
+	s.lastPlayed, s.lastPlayedAt = np, s.now()
 	return np, nil
 }
 

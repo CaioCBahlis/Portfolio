@@ -184,3 +184,37 @@ func TestExpiredRefreshTokenIsReported(t *testing.T) {
 		t.Fatalf("got %v", err)
 	}
 }
+
+func TestHistoryIsNotAskedForOnEveryPoll(t *testing.T) {
+	hits := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/token":
+			fmt.Fprint(w, `{"access_token":"tok","expires_in":36000}`)
+		case "/me/player/currently-playing":
+			w.WriteHeader(http.StatusNoContent)
+		default:
+			hits++
+			fmt.Fprint(w, `{"items":[{"played_at":"2026-12-18T10:00:00Z","track":`+trackJSON+`}]}`)
+		}
+	}))
+	defer srv.Close()
+	s := NewSpotify("id", "secret", "refresh")
+	s.tokenURL, s.apiURL = srv.URL+"/token", srv.URL
+	now := time.Now()
+	s.now = func() time.Time { return now }
+	for range 5 {
+		if np, err := s.NowPlaying(context.Background()); err != nil || np.Title != "Song" {
+			t.Fatalf("%+v %v", np, err)
+		}
+		now = now.Add(30 * time.Second)
+	}
+	if hits != 1 {
+		t.Fatalf("asked for history %d times, want 1", hits)
+	}
+	now = now.Add(10 * time.Minute)
+	s.NowPlaying(context.Background())
+	if hits != 2 {
+		t.Fatalf("after a long gap: %d, want 2", hits)
+	}
+}

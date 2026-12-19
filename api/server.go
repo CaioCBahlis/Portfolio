@@ -25,6 +25,7 @@ func newRouter(music *MusicCache, guestbook *Guestbook, staticDir string) http.H
 			writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
 		})
 		r.Get("/music", func(w http.ResponseWriter, _ *http.Request) {
+			music.poke()
 			m, ok := music.Get()
 			if !ok {
 				writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "music is not available yet"})

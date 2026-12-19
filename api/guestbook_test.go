@@ -57,7 +57,7 @@ func (m *memStore) List(_ context.Context, before int64, limit int) ([]Note, err
 }
 
 func guestbookRouter(store noteStore) http.Handler {
-	return newRouter(NewMusicCache(&stubSource{}), NewGuestbook(store), "")
+	return newRouter(NewMusicCache(nil, &stubSource{}), NewGuestbook(store), "")
 }
 
 func post(h http.Handler, ip, body string) *httptest.ResponseRecorder {
@@ -122,7 +122,7 @@ func TestThreeNotesPerVisitorPerHour(t *testing.T) {
 	g := NewGuestbook(&memStore{})
 	now := time.Now()
 	g.now = func() time.Time { return now }
-	h := newRouter(NewMusicCache(&stubSource{}), g, "")
+	h := newRouter(NewMusicCache(nil, &stubSource{}), g, "")
 	body := `{"name":"A","note":"hi","sticker":"dot"}`
 	post(h, "1.1.1.1", `{"name":""}`) // a rejected note does not count
 	for i := range 3 {
@@ -214,6 +214,15 @@ func TestPostgresStore(t *testing.T) {
 		}
 		if got, _ := s.List(ctx, b.ID, 1); len(got) != 1 || got[0].ID != a.ID {
 			t.Fatalf("cursor: %+v", got)
+		}
+		want := musicState{Music: Music{NowPlaying: &NowPlaying{Title: "Song"}}, RetryAt: time.Unix(1e9, 0).UTC()}
+		for range 2 { // insert, then update
+			if err := s.SaveMusic(ctx, want); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if got, err := s.LoadMusic(ctx); err != nil || got.Music.NowPlaying.Title != "Song" || !got.RetryAt.Equal(want.RetryAt) {
+			t.Fatalf("music state: %+v %v", got, err)
 		}
 	}
 }

@@ -4,6 +4,7 @@ import music from '../data/music.json';
 import { isLink } from '../lib/format';
 
 const np = music.nowPlaying;
+const art = (cover: string) => (cover ? `background-image: url("${cover}")` : undefined);
 ---
 
 <section id="music" data-music class="s-white" aria-labelledby="music-title">
@@ -13,10 +14,10 @@ const np = music.nowPlaying;
       <div class="col">
         <div class="lbl"><span>Listening now</span><em>from Spotify</em></div>
         <div class="np" data-np>
-          <div class="art" aria-hidden="true" data-cover><span /></div>
+          <div class="art" aria-hidden="true" data-cover style={art(np.cover)}><span hidden={Boolean(np.cover)} /></div>
           <div class="txt">
             <span class="live" data-live>{np.playing ? 'NOW PLAYING · SPOTIFY' : `LAST PLAYED · ${np.lastPlayed}`}</span>
-            <strong><a data-title>{np.title}</a></strong>
+            <strong><a data-title href={isLink(np.url) ? np.url : undefined}>{np.title}</a></strong>
             <span class="artist" data-artist>{np.artist}</span>
             <span class="eq" aria-hidden="true" data-eq hidden={!np.playing}><i /><i /><i /><i /></span>
           </div>
@@ -29,7 +30,7 @@ const np = music.nowPlaying;
             music.topAlbums.map((a) => (
               <li data-album>
                 <a href={isLink(a.url) ? a.url : undefined}>
-                  <span class="cover" aria-hidden="true" data-cover><span /></span>
+                  <span class="cover" aria-hidden="true" data-cover style={art(a.cover)}><span hidden={Boolean(a.cover)} /></span>
                   <strong data-title>{a.title}</strong>
                   <span class="artist" data-artist>{a.artist}</span>
                 </a>

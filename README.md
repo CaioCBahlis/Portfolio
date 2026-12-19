@@ -27,8 +27,9 @@ container. Copy `.env.example` to `.env` first.
 | `GET /api/guestbook?cursor=` | Notes, newest first, 6 per page |
 | `POST /api/guestbook` | Add a note (JSON: `name`, `from`, `note`, `sticker`) |
 
-The server polls Spotify every 10 s for now playing and daily for albums, so visitors never hit
-Spotify.
+The server polls Spotify every 30 s for now playing and daily for albums, and only while someone has
+the site open. Spotify blocks apps that ask too often, for hours at a time. The last data is kept in
+Postgres, so a restart does not lose it.
 
 Guestbook notes go on the wall without a review. The server first strips HTML tags, control and
 invisible characters, then rejects links, long text and more than 3 notes an hour from one

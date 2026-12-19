@@ -17,13 +17,13 @@ func get(t *testing.T, c *MusicCache, static, path string) *httptest.ResponseRec
 }
 
 func TestHealth(t *testing.T) {
-	if w := get(t, NewMusicCache(&stubSource{}), "", "/api/health"); w.Code != 200 {
+	if w := get(t, NewMusicCache(nil, &stubSource{}), "", "/api/health"); w.Code != 200 {
 		t.Fatalf("status %d", w.Code)
 	}
 }
 
 func TestMusicEndpoint(t *testing.T) {
-	c := NewMusicCache(&stubSource{np: &NowPlaying{Title: "Song"}})
+	c := NewMusicCache(nil, &stubSource{np: &NowPlaying{Title: "Song"}})
 	if w := get(t, c, "", "/api/music"); w.Code != 503 {
 		t.Fatalf("before first refresh: status %d, want 503", w.Code)
 	}
@@ -42,7 +42,7 @@ func TestStaticSite(t *testing.T) {
 	os.MkdirAll(filepath.Join(dir, "_astro"), 0o755)
 	os.WriteFile(filepath.Join(dir, "index.html"), []byte("home"), 0o644)
 	os.WriteFile(filepath.Join(dir, "_astro", "a.css"), []byte("css"), 0o644)
-	c := NewMusicCache(&stubSource{})
+	c := NewMusicCache(nil, &stubSource{})
 	if w := get(t, c, dir, "/"); w.Body.String() != "home" || w.Header().Get("Cache-Control") != "no-cache" {
 		t.Fatalf("home: %q %q", w.Body, w.Header().Get("Cache-Control"))
 	}

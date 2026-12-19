@@ -24,15 +24,8 @@ func run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	id, secret, refresh := os.Getenv("SPOTIFY_CLIENT_ID"), os.Getenv("SPOTIFY_CLIENT_SECRET"), os.Getenv("SPOTIFY_REFRESH_TOKEN")
-	music := NewMusicCache(NewSpotify(id, secret, refresh))
-	if id == "" || secret == "" || refresh == "" {
-		slog.Warn("SPOTIFY_* not set, /api/music will return 503")
-	} else {
-		go music.Run(ctx)
-	}
-
 	var notes noteStore
+	var saved musicStore
 	if url := databaseURL(); url == "" {
 		slog.Warn("POSTGRES_PASSWORD not set, /api/guestbook will return 503")
 	} else {
@@ -41,7 +34,15 @@ func run() error {
 			return err
 		}
 		defer db.Close()
-		notes = pgStore{db}
+		notes, saved = pgStore{db}, pgStore{db}
+	}
+
+	id, secret, refresh := os.Getenv("SPOTIFY_CLIENT_ID"), os.Getenv("SPOTIFY_CLIENT_SECRET"), os.Getenv("SPOTIFY_REFRESH_TOKEN")
+	music := NewMusicCache(saved, NewSpotify(id, secret, refresh))
+	if id == "" || secret == "" || refresh == "" {
+		slog.Warn("SPOTIFY_* not set, /api/music will return 503")
+	} else {
+		go music.Run(ctx)
 	}
 
 	srv := &http.Server{

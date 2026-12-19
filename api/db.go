@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"context"
 	"embed"
+	"errors"
 	"fmt"
 	"io/fs"
 	"net"
@@ -44,6 +45,22 @@ func openDB(ctx context.Context, url string) (*pgxpool.Pool, error) {
 		return nil, fmt.Errorf("migrate database: %w", err)
 	}
 	return db, nil
+}
+
+// LoadMusic and SaveMusic make pgStore a musicStore.
+func (s pgStore) LoadMusic(ctx context.Context) (*musicState, error) {
+	var state musicState
+	err := s.db.QueryRow(ctx, `SELECT state FROM music_cache`).Scan(&state)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, nil
+	}
+	return &state, err
+}
+
+func (s pgStore) SaveMusic(ctx context.Context, state musicState) error {
+	_, err := s.db.Exec(ctx,
+		`INSERT INTO music_cache (state) VALUES ($1) ON CONFLICT (only_row) DO UPDATE SET state = $1`, state)
+	return err
 }
 
 // migrate runs migrations/*.sql in name order, each once and in a transaction.

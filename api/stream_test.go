@@ -43,7 +43,7 @@ func openStream(t *testing.T, c *MusicCache) (*http.Response, func() string) {
 
 func TestStreamPushesOnlyChanges(t *testing.T) {
 	src := &stubSource{np: &NowPlaying{Title: "One", Playing: true}}
-	c := NewMusicCache(src)
+	c := NewMusicCache(nil, src)
 	c.refresh(context.Background())
 	res, next := openStream(t, c)
 	if res.Header.Get("Content-Type") != "text/event-stream" || res.Header.Get("X-Accel-Buffering") != "no" {
@@ -64,7 +64,7 @@ func TestStreamPushesOnlyChanges(t *testing.T) {
 }
 
 func TestStreamEndsOnShutdown(t *testing.T) {
-	c := NewMusicCache(&stubSource{np: &NowPlaying{Title: "One"}})
+	c := NewMusicCache(nil, &stubSource{np: &NowPlaying{Title: "One"}})
 	c.refresh(context.Background())
 	_, next := openStream(t, c)
 	next()
