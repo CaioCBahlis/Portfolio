@@ -36,6 +36,16 @@ invisible characters, then rejects links, long text and more than 3 notes an hou
 visitor. It tells visitors apart by Cloudflare's `CF-Connecting-IP` header, so nginx must pass it
 on (it does by default). `just notes` lists notes and `just delete-note <id>` removes one.
 
+The visitors' playlist under Music lets anyone search Spotify and add a song to one shared
+playlist, also without a review. The song's title and artist come from Spotify, never from the
+visitor; the optional "added by" name goes through the same cleanup as guestbook names. Each visitor
+can add 5 songs and search 30 times an hour, the same song can't go on twice, and searches are cached
+for an hour. Postgres is the record: a background job copies new songs to Spotify in one request
+every ~20 s of activity, and retries later if Spotify fails. It needs `SPOTIFY_PLAYLIST_ID` and a
+refresh token with the `playlist-modify-public` and `playlist-modify-private` scopes; without them
+the section says it's offline. `just songs` lists songs and `just delete-song <id>` forgets one
+(take it off the playlist in the Spotify app too).
+
 ```sh
 just watch       # site + Go API with live reload, on http://localhost:4321
 just all         # site + API + Postgres in containers, on http://localhost:8080

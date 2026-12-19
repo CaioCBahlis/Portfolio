@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"cmp"
 	"context"
 	"encoding/json"
@@ -12,6 +13,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -46,9 +48,11 @@ type Album struct {
 	Cover  string `json:"cover"`
 }
 
-// Spotify is a small client for the account that owns the refresh token.
-// It is not safe for concurrent use: the one poller goroutine owns it.
+// Spotify is a small client for the account that owns the refresh token. The
+// music poller and the playlist share it, so every public method holds mu.
 type Spotify struct {
+	mu sync.Mutex
+
 	clientID, clientSecret, refreshToken string
 	tokenURL, apiURL                     string
 	http                                 *http.Client
@@ -94,6 +98,8 @@ type album struct {
 }
 
 type track struct {
+	ID       string   `json:"id"`
+	URI      string   `json:"uri"`
 	Name     string   `json:"name"`
 	Artists  []artist `json:"artists"`
 	Link     link     `json:"external_urls"`
@@ -128,6 +134,8 @@ func (t track) nowPlaying() *NowPlaying {
 // NowPlaying returns the current track, or the last one played when nothing is
 // on. It returns nil when the account has no history.
 func (s *Spotify) NowPlaying(ctx context.Context) (*NowPlaying, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	var current struct {
 		IsPlaying bool   `json:"is_playing"`
 		Progress  int    `json:"progress_ms"`
@@ -170,6 +178,8 @@ func (s *Spotify) NowPlaying(ctx context.Context) (*NowPlaying, error) {
 // they hold (Spotify has no top-albums endpoint). Ties go to the album with the
 // higher placed track. Singles only fill in when there are too few albums.
 func (s *Spotify) TopAlbums(ctx context.Context, n int) ([]Album, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	var top struct {
 		Items []track `json:"items"`
 	}
@@ -202,23 +212,92 @@ func (s *Spotify) TopAlbums(ctx context.Context, n int) ([]Album, error) {
 	return out, nil
 }
 
+func (t track) song() Song {
+	return Song{TrackID: t.ID, Title: t.Name, Artist: names(t.Artists), URL: t.Link.Spotify, Cover: t.Album.cover()}
+}
+
+// SearchTracks returns up to n tracks for a query, in Spotify's order.
+func (s *Spotify) SearchTracks(ctx context.Context, query string, n int) ([]Song, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	var found struct {
+		Tracks struct {
+			Items []track `json:"items"`
+		} `json:"tracks"`
+	}
+	q := url.Values{"q": {query}, "type": {"track"}, "limit": {strconv.Itoa(n)}, "market": {"from_token"}}
+	if err := s.get(ctx, "/search?"+q.Encode(), &found); err != nil {
+		return nil, err
+	}
+	out := []Song{}
+	for _, t := range found.Tracks.Items {
+		if t.ID != "" {
+			out = append(out, t.song())
+		}
+	}
+	return out, nil
+}
+
+// Track looks up one track by its Spotify ID.
+func (s *Spotify) Track(ctx context.Context, id string) (Song, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	var t track
+	if err := s.get(ctx, "/tracks/"+url.PathEscape(id), &t); err != nil {
+		return Song{}, err
+	}
+	if t.ID == "" {
+		return Song{}, errors.New("spotify returned a track with no ID")
+	}
+	return t.song(), nil
+}
+
+// AddToPlaylist appends tracks, by ID, to the end of a playlist. Spotify takes
+// at most 100 a request.
+func (s *Spotify) AddToPlaylist(ctx context.Context, playlistID string, trackIDs []string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	uris := make([]string, len(trackIDs))
+	for i, id := range trackIDs {
+		uris[i] = "spotify:track:" + id
+	}
+	body, err := json.Marshal(map[string][]string{"uris": uris})
+	if err != nil {
+		return err
+	}
+	var snapshot struct{}
+	return s.send(ctx, http.MethodPost, "/playlists/"+url.PathEscape(playlistID)+"/items", body, &snapshot)
+}
+
 // get decodes an API response into out, leaving it untouched on 204 No Content.
 func (s *Spotify) get(ctx context.Context, path string, out any) error {
+	return s.send(ctx, http.MethodGet, path, nil, out)
+}
+
+// send makes one API request with a JSON body, if any, and decodes the answer.
+func (s *Spotify) send(ctx context.Context, method, path string, body []byte, out any) error {
 	if err := s.authorize(ctx); err != nil {
 		return err
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, s.apiURL+path, nil)
+	var reader io.Reader
+	if body != nil {
+		reader = bytes.NewReader(body)
+	}
+	req, err := http.NewRequestWithContext(ctx, method, s.apiURL+path, reader)
 	if err != nil {
 		return err
 	}
 	req.Header.Set("Authorization", "Bearer "+s.accessToken)
+	if body != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
 	res, err := s.http.Do(req)
 	if err != nil {
 		return err
 	}
 	defer res.Body.Close()
 	switch res.StatusCode {
-	case http.StatusOK:
+	case http.StatusOK, http.StatusCreated:
 		return json.NewDecoder(res.Body).Decode(out)
 	case http.StatusNoContent:
 		return nil

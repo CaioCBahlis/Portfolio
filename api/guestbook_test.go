@@ -57,7 +57,7 @@ func (m *memStore) List(_ context.Context, before int64, limit int) ([]Note, err
 }
 
 func guestbookRouter(store noteStore) http.Handler {
-	return newRouter(NewMusicCache(nil, &stubSource{}), NewGuestbook(store), "")
+	return newRouter(NewMusicCache(nil, &stubSource{}), NewGuestbook(store), NewPlaylist(nil, nil, ""), "")
 }
 
 func post(h http.Handler, ip, body string) *httptest.ResponseRecorder {
@@ -122,7 +122,7 @@ func TestThreeNotesPerVisitorPerHour(t *testing.T) {
 	g := NewGuestbook(&memStore{})
 	now := time.Now()
 	g.now = func() time.Time { return now }
-	h := newRouter(NewMusicCache(nil, &stubSource{}), g, "")
+	h := newRouter(NewMusicCache(nil, &stubSource{}), g, NewPlaylist(nil, nil, ""), "")
 	body := `{"name":"A","note":"hi","sticker":"dot"}`
 	post(h, "1.1.1.1", `{"name":""}`) // a rejected note does not count
 	for i := range 3 {

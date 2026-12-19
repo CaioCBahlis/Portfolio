@@ -44,6 +44,14 @@ notes:
 delete-note id:
     docker compose exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "DELETE FROM guestbook_notes WHERE id = $1::bigint RETURNING id, name, note"' sh '{{id}}'
 
+# Show the latest songs visitors added to the playlist
+songs:
+    docker compose exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT id, created_at::timestamp(0), added_by, title, artist, synced_at IS NOT NULL AS on_spotify FROM song_suggestions ORDER BY id DESC LIMIT 20"'
+
+# Forget a song (remove it from the Spotify playlist in the app too): just delete-song 12
+delete-song id:
+    docker compose exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "DELETE FROM song_suggestions WHERE id = $1::bigint RETURNING id, title, artist"' sh '{{id}}'
+
 # Run the Go tests
 test-api:
     cd api && go vet ./... && go test -race ./...

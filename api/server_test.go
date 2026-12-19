@@ -12,7 +12,7 @@ import (
 func get(t *testing.T, c *MusicCache, static, path string) *httptest.ResponseRecorder {
 	t.Helper()
 	w := httptest.NewRecorder()
-	newRouter(c, NewGuestbook(nil), static).ServeHTTP(w, httptest.NewRequest("GET", path, nil))
+	newRouter(c, NewGuestbook(nil), NewPlaylist(nil, nil, ""), static).ServeHTTP(w, httptest.NewRequest("GET", path, nil))
 	return w
 }
 

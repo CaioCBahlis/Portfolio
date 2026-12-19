@@ -13,7 +13,7 @@ import (
 // openStream returns a function that waits for the next data event.
 func openStream(t *testing.T, c *MusicCache) (*http.Response, func() string) {
 	t.Helper()
-	srv := httptest.NewServer(newRouter(c, NewGuestbook(nil), ""))
+	srv := httptest.NewServer(newRouter(c, NewGuestbook(nil), NewPlaylist(nil, nil, ""), ""))
 	res, err := http.Get(srv.URL + "/api/music/stream")
 	if err != nil {
 		t.Fatal(err)

@@ -40,11 +40,38 @@ const art = (cover: string) => (cover ? `background-image: url("${cover}")` : un
         </ol>
       </div>
     </div>
+    <div class="crowd" data-pl>
+      <div class="lbl"><span>Visitors' playlist</span><em>add a song, everyone can hear it</em></div>
+      <div class="crowd-cols">
+        <div class="pick">
+          <form class="find" data-pl-search role="search">
+            <label><span class="visually-hidden">Search Spotify for a song</span><input name="q" placeholder="Search a song or artist" maxlength="80" autocomplete="off" required /></label>
+            <button type="submit">SEARCH</button>
+          </form>
+          <label class="by"><span class="visually-hidden">Your name (optional)</span><input data-pl-by placeholder="Your name (optional)" maxlength="40" autocomplete="nickname" /></label>
+          <ul class="songs results" data-pl-results aria-label="Search results"></ul>
+          <p class="status" role="status" data-pl-status></p>
+        </div>
+        <div class="added">
+          <div class="addhead"><span>Added lately</span><a data-pl-link hidden>OPEN ON SPOTIFY ↗</a></div>
+          <ol class="songs" data-pl-songs></ol>
+          <p class="empty" data-pl-empty>Loading the playlist…</p>
+          <button type="button" class="older" data-pl-older hidden>LOAD OLDER</button>
+        </div>
+      </div>
+      <template data-pl-song>
+        <li>
+          <span class="cover" aria-hidden="true" data-cover><span /></span>
+          <span class="meta"><a data-title target="_blank" rel="noopener"></a><span class="artist" data-artist></span><span class="who" data-who></span></span>
+        </li>
+      </template>
+    </div>
   </div>
 </section>
 
 <script>
   import '../scripts/music';
+  import '../scripts/playlist';
 </script>
 
 <style>
@@ -74,6 +101,38 @@ const art = (cover: string) => (cover ? `background-image: url("${cover}")` : un
   .albums li > * { display: flex; flex-direction: column; gap: 6px; width: 118px; }
   .albums .cover { width: 118px; height: 118px; }
   .albums strong { font-size: 15px; }
+  .crowd { margin-top: 48px; padding-top: 28px; border-top: 2px dashed var(--line); }
+  .crowd-cols { display: flex; flex-wrap: wrap; gap: 40px; margin-top: 14px; align-items: flex-start; }
+  .pick { flex: 0 1 420px; min-width: 260px; display: flex; flex-direction: column; gap: 12px; }
+  .added { flex: 1 1 380px; min-width: 260px; display: flex; flex-direction: column; gap: 12px; }
+  .find { display: flex; }
+  .find label { flex: 1; }
+  .crowd input { width: 100%; font: inherit; font-size: 16px; padding: 10px 12px; border: 2px solid #141414; background: #fff; color: #141414; }
+  .crowd button { background: #141414; color: #fff; border: 2px solid #141414; padding: 10px 14px; cursor: pointer; font-family: var(--f-mono); letter-spacing: 0.15em; }
+  .crowd button:disabled { cursor: not-allowed; opacity: 0.6; }
+  .songs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .songs li { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .songs .cover { width: 48px; height: 48px; }
+  .songs .meta { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+  .songs .meta a { font-weight: 700; color: inherit; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .songs .meta a[href]:hover { text-decoration: underline; }
+  .songs .artist { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .who { font-family: var(--f-hand); font-size: 18px; line-height: 1; color: var(--muted); }
+  .who:empty { display: none; }
+  .results li { border: 2px solid #141414; padding: 6px 6px 6px 6px; }
+  /* The script adds these buttons, so they get no scoped attribute. */
+  .results :global(button) { background: #141414; color: #fff; border: 2px solid #141414; padding: 8px 12px; flex: none; cursor: pointer; font-family: var(--f-mono); letter-spacing: 0.15em; }
+  .results :global(button:disabled) { cursor: default; }
+  .results :global(button[data-done]) { background: var(--orange); border-color: var(--orange); color: #141414; }
+  .addhead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .addhead span { font-family: var(--f-display); font-weight: 700; font-size: 20px; text-transform: uppercase; }
+  .addhead a { font-family: var(--f-mono); font-size: 13px; letter-spacing: 0.1em; color: inherit; }
+  .status { margin: 0; font-size: 14px; color: var(--body); }
+  .status:empty { display: none; }
+  .status[data-error] { color: #b00020; }
+  .empty { margin: 0; font-family: var(--f-hand); font-size: 24px; }
+  .older { align-self: flex-start; }
+  [hidden] { display: none; }
   @media (max-width: 760px) {
     .low { grid-template-columns: 1fr; }
     .albums { overflow-x: auto; }

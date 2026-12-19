@@ -14,7 +14,7 @@ import (
 
 // newRouter serves the API under /api and, when staticDir is set, the Astro
 // build everywhere else.
-func newRouter(music *MusicCache, guestbook *Guestbook, staticDir string) http.Handler {
+func newRouter(music *MusicCache, guestbook *Guestbook, playlist *Playlist, staticDir string) http.Handler {
 	r := chi.NewRouter()
 	r.Use(middleware.Recoverer, middleware.GetHead)
 
@@ -36,6 +36,9 @@ func newRouter(music *MusicCache, guestbook *Guestbook, staticDir string) http.H
 		})
 		r.Get("/guestbook", guestbook.list)
 		r.Post("/guestbook", guestbook.post)
+		r.Get("/playlist", playlist.list)
+		r.Get("/playlist/search", playlist.search)
+		r.Post("/playlist", playlist.add)
 	})
 
 	if staticDir != "" {

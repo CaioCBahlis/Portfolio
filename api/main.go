@@ -26,6 +26,7 @@ func run() error {
 
 	var notes noteStore
 	var saved musicStore
+	var songs songStore
 	if url := databaseURL(); url == "" {
 		slog.Warn("POSTGRES_PASSWORD not set, /api/guestbook will return 503")
 	} else {
@@ -34,20 +35,28 @@ func run() error {
 			return err
 		}
 		defer db.Close()
-		notes, saved = pgStore{db}, pgStore{db}
+		notes, saved, songs = pgStore{db}, pgStore{db}, pgStore{db}
 	}
 
 	id, secret, refresh := os.Getenv("SPOTIFY_CLIENT_ID"), os.Getenv("SPOTIFY_CLIENT_SECRET"), os.Getenv("SPOTIFY_REFRESH_TOKEN")
-	music := NewMusicCache(saved, NewSpotify(id, secret, refresh))
+	spotify := NewSpotify(id, secret, refresh)
+	music := NewMusicCache(saved, spotify)
+	playlistID := os.Getenv("SPOTIFY_PLAYLIST_ID")
 	if id == "" || secret == "" || refresh == "" {
-		slog.Warn("SPOTIFY_* not set, /api/music will return 503")
+		slog.Warn("SPOTIFY_* not set, /api/music and /api/playlist will return 503")
+		playlistID = ""
 	} else {
 		go music.Run(ctx)
 	}
+	if playlistID == "" {
+		slog.Warn("SPOTIFY_PLAYLIST_ID not set, /api/playlist will return 503")
+	}
+	playlist := NewPlaylist(songs, spotify, playlistID)
+	go playlist.Run(ctx)
 
 	srv := &http.Server{
 		Addr:              ":" + cmp.Or(os.Getenv("PORT"), "8080"),
-		Handler:           newRouter(music, NewGuestbook(notes), os.Getenv("STATIC_DIR")),
+		Handler:           newRouter(music, NewGuestbook(notes), playlist, os.Getenv("STATIC_DIR")),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 	srv.RegisterOnShutdown(music.Close)
