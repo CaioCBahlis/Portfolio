@@ -44,6 +44,12 @@ func (m *memSongs) ListSongs(_ context.Context, before int64, limit int) ([]Song
 	return out, nil
 }
 
+func (m *memSongs) CountSongs(context.Context) (int, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return len(m.songs), nil
+}
+
 func (m *memSongs) Unsynced(_ context.Context, limit int) ([]Song, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -185,10 +191,11 @@ func TestAddedSongUsesSpotifyDetailsAndListsNewestFirst(t *testing.T) {
 	w = call(h, "GET", "/api/playlist", "1.1.1.1", "")
 	var page struct {
 		Songs []Song
+		Total int
 		Link  string
 	}
 	json.Unmarshal(w.Body.Bytes(), &page)
-	if len(page.Songs) != 2 || page.Songs[0].Title != "Looked up" || page.Link != "https://open.spotify.com/playlist/pl" {
+	if len(page.Songs) != 2 || page.Songs[0].Title != "Looked up" || page.Total != 2 || page.Link != "https://open.spotify.com/playlist/pl" {
 		t.Fatalf("list %d: %s", w.Code, w.Body)
 	}
 }

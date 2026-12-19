@@ -53,6 +53,7 @@ type songStore interface {
 	AddSong(context.Context, Song) (Song, error) // ErrDuplicate when the track is there
 	// ListSongs returns songs newest first, older than the before ID unless it is 0.
 	ListSongs(ctx context.Context, before int64, limit int) ([]Song, error)
+	CountSongs(context.Context) (int, error)
 	Unsynced(ctx context.Context, limit int) ([]Song, error) // oldest first
 	MarkSynced(ctx context.Context, ids []int64) error
 }
@@ -84,6 +85,12 @@ func (s pgStore) ListSongs(ctx context.Context, before int64, limit int) ([]Song
 		return nil, err
 	}
 	return pgx.CollectRows(rows, pgx.RowToStructByPos[Song])
+}
+
+func (s pgStore) CountSongs(ctx context.Context) (int, error) {
+	var n int
+	err := s.db.QueryRow(ctx, `SELECT count(*) FROM song_suggestions`).Scan(&n)
+	return n, err
 }
 
 func (s pgStore) Unsynced(ctx context.Context, limit int) ([]Song, error) {
@@ -167,13 +174,18 @@ func (p *Playlist) list(w http.ResponseWriter, r *http.Request) {
 		serverError(w, "list songs", err)
 		return
 	}
+	total, err := p.store.CountSongs(r.Context())
+	if err != nil {
+		serverError(w, "count songs", err)
+		return
+	}
 	var next int64
 	if len(songs) > songsPerPage {
 		songs = songs[:songsPerPage]
 		next = songs[songsPerPage-1].ID
 	}
 	w.Header().Set("Cache-Control", "no-store")
-	writeJSON(w, http.StatusOK, map[string]any{"songs": songs, "next": next, "link": p.link()})
+	writeJSON(w, http.StatusOK, map[string]any{"songs": songs, "next": next, "total": total, "link": p.link()})
 }
 
 func (p *Playlist) search(w http.ResponseWriter, r *http.Request) {

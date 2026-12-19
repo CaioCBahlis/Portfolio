@@ -1,0 +1,219 @@
+---
+// The visitors' playlist under Music, in three designs while Caio picks one:
+// p1 tracklist, p2 mixtape, p4 jukebox. All three share the markup hooks
+// (data-pl-*) that scripts/playlist.ts drives. Each is rendered; the chosen one
+// shows, and ?pv=p1|p2|p4 in the address swaps it before the script starts.
+export type PlaylistVariant = 'p1' | 'p2' | 'p4';
+interface Props { variant: PlaylistVariant }
+const { variant } = Astro.props;
+
+const designs = {
+  p1: { tagline: 'add a song, everyone can hear it', add: 'ADD +', done: 'ADDED ✓', placeholder: 'Start typing a song or artist…' },
+  p2: { tagline: 'a mixtape anyone can add to', add: 'ADD TO TAPE', done: 'ON THE TAPE ✓', placeholder: 'TYPE A SONG' },
+  p4: { tagline: 'drop a coin, pick a song', add: 'SELECT', done: 'PLAYING ✓', placeholder: 'TYPE A SONG' },
+} as const;
+const order: PlaylistVariant[] = ['p1', 'p2', 'p4'];
+---
+
+{
+  order.map((v) => {
+    const d = designs[v];
+    return (
+      <div class:list={['pl', v]} data-pl data-pl-variant={v} data-add={d.add} data-done={d.done} hidden={v !== variant}>
+        <div class="lbl"><span>Visitors' playlist</span><em>{d.tagline}</em></div>
+        <div class="cols">
+          <div class="pick">
+            {v === 'p2' && (
+              <div class="tape" aria-hidden="true">
+                <div class="lab">
+                  <div class="stripe" />
+                  <strong>VISITORS' MIX · VOL. 01</strong>
+                  <span class="sub">recorded by everyone who stopped by · <span data-pl-count>…</span></span>
+                  <div class="reels"><span class="reel" /><span class="win" /><span class="reel" /></div>
+                </div>
+                <div class="side"><span>SIDE A</span><span>C-90 · HOMELAB</span></div>
+              </div>
+            )}
+            {v === 'p4' && <div class="deco" aria-hidden="true" />}
+            <form class="find" data-pl-search role="search">
+              <label><span class="visually-hidden">Search Spotify for a song</span><input name="q" type="search" placeholder={d.placeholder} maxlength="80" autocomplete="off" enterkeyhint="search" /></label>
+              <span class="spin" aria-hidden="true" />
+            </form>
+            {v === 'p2' && <p class="hint" aria-hidden="true">↑ type a song, it finds it as you go</p>}
+            <ul class="results" data-pl-results aria-label="Search results" />
+            <label class="by"><span class="sign" aria-hidden="true">signed,</span><span class="visually-hidden">Your name (optional)</span><input data-pl-by placeholder={v === 'p1' ? 'your name' : 'Your name (optional)'} maxlength="40" autocomplete="nickname" /><span class="opt" aria-hidden="true">(optional)</span></label>
+            <p class="status" role="status" data-pl-status />
+          </div>
+          <div class="added">
+            <div class="head">
+              <span>{v === 'p2' ? 'Tracklist' : v === 'p4' ? 'Now in the jukebox' : 'Added lately'}</span>
+              <a data-pl-link hidden>{v === 'p2' ? 'PLAY THE TAPE ON SPOTIFY ↗' : v === 'p4' ? 'OPEN THE JUKEBOX ON SPOTIFY ↗' : 'OPEN ON SPOTIFY ↗'}</a>
+            </div>
+            <ol class="songs" data-pl-songs />
+            <p class="empty" data-pl-empty>Loading the playlist…</p>
+            <button type="button" class="older" data-pl-older hidden>LOAD OLDER</button>
+          </div>
+        </div>
+        <template data-pl-song>
+          <li>
+            <span class="n" data-n />
+            <span class="cover" aria-hidden="true" data-cover><span /></span>
+            <span class="meta"><a data-title target="_blank" rel="noopener" /><span class="artist" data-artist /></span>
+            <span class="who"><span data-who /><span class="when" data-when /></span>
+          </li>
+        </template>
+      </div>
+    );
+  })
+}
+
+<script is:inline>
+  // Lets Caio compare designs on the real page: ?pv=p1, ?pv=p2 or ?pv=p4.
+  (function () {
+    var pick = new URLSearchParams(location.search).get('pv');
+    if (!pick || !document.querySelector('[data-pl-variant="' + pick + '"]')) return;
+    document.querySelectorAll('[data-pl-variant]').forEach(function (el) {
+      el.hidden = el.getAttribute('data-pl-variant') !== pick;
+    });
+  })();
+</script>
+
+<script>
+  import '../scripts/playlist';
+</script>
+
+<style>
+  .pl { margin-top: 48px; padding-top: 28px; border-top: 2px dashed var(--line); }
+  .pl[hidden], [hidden] { display: none; }
+  .lbl { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .lbl span { font-family: var(--f-mono); font-size: 15px; text-transform: uppercase; letter-spacing: 0.1em; }
+  .lbl em { font-family: var(--f-hand); font-style: normal; font-size: 20px; color: var(--muted); }
+  .cols { display: flex; flex-wrap: wrap; gap: 48px; margin-top: 18px; align-items: flex-start; }
+  .pick { flex: 0 1 460px; min-width: 260px; display: flex; flex-direction: column; gap: 12px; }
+  .added { flex: 1 1 420px; min-width: 260px; display: flex; flex-direction: column; gap: 10px; }
+  .find { position: relative; display: flex; }
+  .find label { flex: 1; }
+  input { width: 100%; font: inherit; font-size: 16px; padding: 12px 40px 12px 14px; border: 2px solid #141414; background: #fff; color: #141414; border-radius: 0; }
+  input::-webkit-search-cancel-button { display: none; }
+  .spin { position: absolute; right: 14px; top: 50%; width: 14px; height: 14px; margin-top: -7px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; opacity: 0; pointer-events: none; }
+  [data-searching] .spin { opacity: 1; animation: spin 0.7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .results { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .results:empty { display: none; }
+  .results :global(li), .songs :global(li) { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .results :global(button), .older { background: #141414; color: #fff; border: 2px solid #141414; padding: 8px 12px; flex: none; cursor: pointer; font-family: var(--f-mono); font-size: 13px; letter-spacing: 0.14em; }
+  .results :global(button:disabled) { cursor: default; }
+  .results :global(button[data-done]) { background: var(--orange); border-color: var(--orange); color: #141414; }
+  .cover { width: 44px; height: 44px; flex: none; background: #2b2b2b center / cover; display: flex; align-items: center; justify-content: center; clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%); }
+  .cover > span { width: 60%; height: 60%; border-radius: 50%; background: radial-gradient(circle, var(--orange) 0 18%, #141414 19% 100%); }
+  .meta { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.25; }
+  .meta a { font-weight: 700; color: inherit; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .meta a[href]:hover { text-decoration: underline; }
+  .artist { font-size: 14px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .who { font-family: var(--f-hand); font-size: 20px; line-height: 1; color: var(--muted); text-align: right; flex: none; }
+  .who [data-who]:not(:empty) + .when:not(:empty)::before { content: ' · '; }
+  .n { display: none; }
+  .by { display: flex; align-items: center; gap: 10px; }
+  .sign, .opt { display: none; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .head > span { font-family: var(--f-display); font-weight: 700; font-size: 22px; text-transform: uppercase; }
+  .head a { font-family: var(--f-mono); font-size: 13px; letter-spacing: 0.12em; color: inherit; }
+  .songs { list-style: none; margin: 0; padding: 0; }
+  .status { margin: 0; font-size: 14px; color: var(--body); }
+  .status:empty { display: none; }
+  .status[data-error] { color: #b00020; }
+  .empty { margin: 0; font-family: var(--f-hand); font-size: 24px; }
+  .older { align-self: flex-start; }
+
+  /* P1 · tracklist: search with a dropdown, numbered list. */
+  .p1 .find input { box-shadow: 6px 6px 0 var(--orange); }
+  .p1 .results { border: 2px solid #141414; background: #fff; color: #141414; }
+  .p1 .results :global(li) { padding: 8px 10px; border-bottom: 1px solid #e4e4e4; }
+  .p1 .results :global(li:last-child) { border-bottom: 0; }
+  .p1 .results :global(li:hover) { background: #fff3ec; }
+  .p1 .results :global(.who) { display: none; }
+  .p1 .by { font-family: var(--f-hand); font-size: 22px; color: var(--muted); }
+  .p1 .sign, .p1 .opt { display: inline; }
+  .p1 .opt { font-size: 18px; }
+  .p1 .by input { width: 180px; border: 0; border-bottom: 2px dashed var(--muted); padding: 2px 4px; font-family: var(--f-hand); font-size: 22px; background: transparent; color: var(--fg); }
+  .p1 .songs :global(li) { padding: 10px 6px; border-bottom: 1px dashed #cfcfcf; }
+  .p1 .songs :global(li[data-new]) { background: #fff3ec; }
+  .p1 .songs :global(.n) { display: block; width: 28px; flex: none; font-family: var(--f-mono); font-size: 18px; color: var(--orange); }
+
+  /* P2 · mixtape: cassette, label-maker search, handwritten J-card. */
+  .tape { background: #141414; border-radius: 14px; padding: 20px; box-shadow: 8px 8px 0 var(--orange); }
+  .lab { background: #f4efe6; color: #141414; border-radius: 6px; padding: 14px 18px 72px; position: relative; display: flex; flex-direction: column; gap: 2px; overflow: hidden; }
+  .stripe { height: 10px; background: repeating-linear-gradient(90deg, var(--orange) 0 40px, #141414 40px 44px); margin: -14px -18px 10px; }
+  .lab strong { font-family: var(--f-display); font-size: 26px; }
+  .sub { font-family: var(--f-hand); font-size: 22px; color: #5c5c5c; }
+  .reels { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(300px, 80%); height: 52px; background: #2b2b2b; border-radius: 26px; display: flex; align-items: center; padding: 0 8px; }
+  .reel { width: 38px; height: 38px; flex: none; border-radius: 50%; background: radial-gradient(circle, #2b2b2b 0 22%, #f4efe6 23% 34%, #2b2b2b 35% 46%, #8a8a8a 47% 100%); }
+  [data-playing] .reel { animation: spin 2.4s linear infinite; }
+  .win { flex: 1; margin: 0 12px; height: 24px; background: #5a3c2c; border-radius: 4px; }
+  .side { display: flex; justify-content: space-between; color: #fff; font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.2em; margin-top: 12px; }
+  .p2 .find { margin-top: 18px; transform: rotate(-1.2deg); align-self: flex-start; width: min(100%, 380px); }
+  .p2 .find input { background: #141414; color: #fff; border-color: #141414; font-family: var(--f-mono); font-size: 20px; letter-spacing: 0.22em; text-transform: uppercase; box-shadow: 3px 3px 0 #bdbdbd; caret-color: var(--orange); }
+  .p2 .find input::placeholder { color: #8a8a8a; }
+  .p2 .spin { color: #fff; }
+  .hint { margin: 0 0 0 6px; font-family: var(--f-hand); font-size: 21px; color: var(--muted); }
+  .p2 .results { gap: 8px; }
+  .p2 .results :global(li) { border: 2px solid #141414; padding: 6px 8px; background: #fff; color: #141414; }
+  .p2 .results :global(.who) { display: none; }
+  .p2 .added { background: #fbf8f2; color: #141414; border: 2px solid #141414; padding: 16px 22px 14px; background-image: repeating-linear-gradient(transparent 0 35px, #d9e3ee 35px 36px); background-position: 0 50px; }
+  .p2 .head > span { font-family: var(--f-mono); font-weight: 400; font-size: 14px; letter-spacing: 0.15em; }
+  .p2 .head a { border-bottom: 2px solid var(--orange); }
+  .p2 .songs :global(li) { gap: 8px; align-items: baseline; font-family: var(--f-hand); font-size: 25px; line-height: 36px; min-height: 36px; }
+  .p2 .songs :global(.cover) { display: none; }
+  .p2 .songs :global(.n) { display: block; width: 30px; flex: none; font-family: var(--f-mono); font-size: 14px; color: var(--orange); }
+  .p2 .songs :global(li) { display: block; padding-left: 38px; text-indent: -38px; }
+  .p2 .songs :global(.n) { display: inline-block; text-indent: 0; }
+  .p2 .songs :global(.meta) { display: inline; line-height: inherit; }
+  .p2 .songs :global(.meta a) { font-weight: 400; white-space: normal; overflow: visible; }
+  .p2 .songs :global(.artist) { font-size: inherit; color: inherit; white-space: normal; overflow: visible; }
+  .p2 .songs :global(.artist::before) { content: ' — '; white-space: pre; }
+  .p2 .songs :global(.who) { font-size: 20px; margin-left: 6px; }
+  .p2 .songs :global(.when) { display: none; }
+  .p2 .songs :global([data-who]:not(:empty)::before) { content: '('; }
+  .p2 .songs :global([data-who]:not(:empty)::after) { content: ')'; }
+  .p2 .empty, .p2 .older { margin-top: 6px; }
+
+  /* P4 · jukebox: brass panel, A1/B2 title strips. */
+  .p4 .pick { background: linear-gradient(#1b1b1b, #141414); color: #fff; border: 3px solid #b08d57; padding: 18px; box-shadow: 0 0 0 6px #141414, 8px 8px 0 6px var(--orange); }
+  .deco { height: 56px; margin: -18px -18px 4px; background: radial-gradient(ellipse at 50% 120%, var(--orange) 0 18%, transparent 19%), repeating-conic-gradient(from 270deg at 50% 100%, #b08d57 0 4deg, transparent 4deg 12deg); border-bottom: 3px solid #b08d57; }
+  .p4 .find input { background: #2b2b2b; color: var(--orange); border-color: #b08d57; font-family: var(--f-mono); font-size: 20px; letter-spacing: 0.14em; text-transform: uppercase; caret-color: var(--orange); }
+  .p4 .find input::placeholder { color: #7a6a50; }
+  .p4 .spin { color: var(--orange); }
+  .p4 .results { gap: 6px; }
+  .p4 .results :global(li) { border: 1px solid #3a3a3a; padding: 6px; }
+  .p4 .results :global(li:hover) { border-color: var(--orange); }
+  .p4 .results :global(.artist) { color: #bdbdbd; }
+  .p4 .results :global(.who) { display: none; }
+  .p4 .results :global(button) { background: #b08d57; border-color: #b08d57; color: #141414; border-radius: 14px; font-size: 12px; }
+  .p4 .by input { background: transparent; color: #fff; border: 0; border-bottom: 2px dashed #b08d57; padding: 6px 2px; }
+  .p4 .status { color: #bdbdbd; }
+  .p4 .status[data-error] { color: #ff8a80; }
+  .p4 .songs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .p4 .songs :global(li) { background: #fbf6ea; color: #141414; border: 2px solid #141414; gap: 0; align-items: stretch; min-height: 78px; }
+  .p4 .songs :global(li[data-new]) { box-shadow: 0 0 0 3px var(--orange); }
+  .p4 .songs :global(.n) { display: flex; align-items: center; justify-content: center; width: 42px; flex: none; background: var(--orange); border-right: 2px solid #141414; font-family: var(--f-display); font-weight: 700; font-size: 18px; }
+  .p4 .songs :global(li:nth-child(even) .n) { background: #141414; color: var(--orange); }
+  .p4 .songs :global(.cover) { display: none; }
+  .p4 .songs :global(.meta) { padding: 8px 10px 0; text-align: center; justify-content: center; }
+  .p4 .songs :global(.meta a) { font-size: 14px; text-transform: uppercase; letter-spacing: 0.03em; white-space: normal; overflow-wrap: break-word; hyphens: auto; }
+  .p4 .songs :global(.artist) { font-size: 12px; color: #5c5c5c; }
+  .p4 .songs :global(li) { display: grid; grid-template-columns: 42px 1fr; grid-template-rows: 1fr auto; }
+  .p4 .songs :global(.n) { grid-row: 1 / 3; }
+  .p4 .songs :global(.who) { grid-column: 2; text-align: center; font-size: 17px; padding: 2px 8px 8px; color: #5c5c5c; }
+  .p4 .songs :global(.when) { display: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-searching] .spin, [data-playing] .reel { animation: none; }
+  }
+  @media (max-width: 760px) {
+    .cols { gap: 32px; }
+    .p1 .songs :global(.who) { font-size: 17px; max-width: 34%; }
+    .p4 .songs { gap: 10px; }
+    .p4 .songs :global(li) { grid-template-columns: 34px 1fr; }
+    .p4 .songs :global(.n) { width: 34px; font-size: 15px; }
+  }
+</style>
