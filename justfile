@@ -55,7 +55,7 @@ up:
 # Send this folder to the homelab, then rebuild and restart the live site there
 re-deploy:
     rsync -az --delete --exclude=.git --exclude='.env*' --exclude=.DS_Store --exclude=.claude --exclude=/node_modules --exclude=/dist --exclude=/.astro --exclude=/api/tmp ./ {{server}}:portfolio/
-    ssh {{server}} 'cd portfolio && docker compose up -d --build --wait && curl -fsS http://localhost:8080/api/health'
+    ssh {{server}} 'cd portfolio && flock /tmp/portfolio-deploy.lock docker compose up -d --build --wait && curl -fsS http://localhost:8080/api/health'
 
 # Stop the containers started by `all` or `up` (the database volume is kept)
 down:
