@@ -277,6 +277,10 @@ func TestSpotifyPlaylistRequests(t *testing.T) {
 		fmt.Fprint(w, `{"snapshot_id":"x"}`)
 	})
 	mux.HandleFunc("GET /search", func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Query().Has("market") { // from_token needs user-read-private, which the token lacks
+			http.Error(w, "Insufficient client scope", 403)
+			return
+		}
 		if r.URL.Query().Get("type") != "track" || r.URL.Query().Get("limit") != "6" {
 			http.Error(w, "bad query", 400)
 			return

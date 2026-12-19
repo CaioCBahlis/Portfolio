@@ -225,7 +225,7 @@ func (s *Spotify) SearchTracks(ctx context.Context, query string, n int) ([]Song
 			Items []track `json:"items"`
 		} `json:"tracks"`
 	}
-	q := url.Values{"q": {query}, "type": {"track"}, "limit": {strconv.Itoa(n)}, "market": {"from_token"}}
+	q := url.Values{"q": {query}, "type": {"track"}, "limit": {strconv.Itoa(n)}}
 	if err := s.get(ctx, "/search?"+q.Encode(), &found); err != nil {
 		return nil, err
 	}
