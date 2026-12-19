@@ -29,9 +29,11 @@ function setup(root: HTMLElement) {
   const link = find<HTMLAnchorElement>('link')!;
   const count = find('count');
   const template = root.querySelector<HTMLTemplateElement>('template[data-pl-song]')!;
-  const variant = root.dataset.plVariant;
-  const addLabel = root.dataset.add ?? 'ADD +';
-  const doneLabel = root.dataset.done ?? 'ADDED ✓';
+  const openButton = find<HTMLButtonElement>('open');
+  const panel = find('panel');
+  const note = find('note');
+  const addLabel = 'ADD +';
+  const doneLabel = 'ADDED ✓';
   let cursor = 0;
   let total = 0;
 
@@ -56,16 +58,22 @@ function setup(root: HTMLElement) {
     return li;
   };
 
-  // Each design numbers the list its own way: 01 02 03 for the tracklist, the
-  // tape's track number counting down from the newest, jukebox codes A1 A2 B1 B2.
+  // Tracks count up from the first song ever added, like a tape's tracklist.
   function renumber() {
     list.querySelectorAll<HTMLElement>('[data-n]').forEach((n, i) => {
-      if (variant === 'p2') n.textContent = `${Math.max(1, total - i)}.`;
-      else if (variant === 'p4') n.textContent = `${String.fromCharCode(65 + (Math.floor(i / 2) % 26))}${(i % 2) + 1}`;
-      else n.textContent = String(i + 1).padStart(2, '0');
+      n.textContent = String(Math.max(1, total - i)).padStart(2, '0');
     });
     if (count) count.textContent = `${total} ${total === 1 ? 'song' : 'songs'}`;
   }
+
+  // The big button opens the search in its place.
+  openButton?.addEventListener('click', () => {
+    openButton.hidden = true;
+    if (note) note.hidden = true;
+    openButton.setAttribute('aria-expanded', 'true');
+    if (panel) panel.hidden = false;
+    input.focus();
+  });
 
   async function load() {
     older.disabled = true;
@@ -89,7 +97,7 @@ function setup(root: HTMLElement) {
       link.hidden = false;
     }
     empty.hidden = list.childElementCount > 0;
-    empty.textContent = variant === 'p2' ? 'Blank tape. Record the first song.' : 'Nothing yet. Add the first song.';
+    empty.textContent = 'Blank tape. Add the first song.';
     renumber();
   }
 
@@ -118,7 +126,7 @@ function setup(root: HTMLElement) {
     document.dispatchEvent(new CustomEvent<Song>('pl:added', { detail: reply }));
     root.setAttribute('data-playing', '');
     window.setTimeout(() => root.removeAttribute('data-playing'), 2400);
-    say(`“${song.title}” is on the playlist. It shows up on Spotify within a minute.`);
+    say(`“${song.title}” is on the tape. It shows up on Spotify within a minute.`);
   }
 
   // Every design on the page lists a new song, whichever one it was added from.
@@ -209,9 +217,6 @@ function setup(root: HTMLElement) {
   load();
 }
 
-// Only designs on show run (?pv= hides the others).
-document.querySelectorAll<HTMLElement>('[data-pl]').forEach((root) => {
-  if (!root.hidden) setup(root);
-});
+document.querySelectorAll<HTMLElement>('[data-pl]').forEach(setup);
 
 export {}; // a module, so its names stay out of the global scope
