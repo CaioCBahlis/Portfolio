@@ -49,10 +49,14 @@ func newRouter(music *MusicCache, guestbook *Guestbook, playlist *Playlist, stat
 		r.Handle("/media/*", c.Media.Handler())
 		r.Get("/rss.xml", c.Pages.RSS)
 		r.Get("/sitemap-posts.xml", c.Pages.SitemapPosts)
-		r.Get("/blog", func(w http.ResponseWriter, r *http.Request) { http.Redirect(w, r, "/blog/", http.StatusMovedPermanently) })
+		r.Get("/blog", func(w http.ResponseWriter, r *http.Request) {
+			http.Redirect(w, r, "/blog/", http.StatusMovedPermanently)
+		})
 		r.Get("/blog/", c.Pages.BlogIndex)
 		r.Get("/blog/{slug}/", c.Pages.BlogPost)
-		r.Get("/photos", func(w http.ResponseWriter, r *http.Request) { http.Redirect(w, r, "/photos/", http.StatusMovedPermanently) })
+		r.Get("/photos", func(w http.ResponseWriter, r *http.Request) {
+			http.Redirect(w, r, "/photos/", http.StatusMovedPermanently)
+		})
 		r.Get("/photos/", c.Pages.Gallery)
 		r.Get("/", c.Pages.Home)
 		r.Get("/shell/*", http.NotFound) // build scaffolding, not pages
