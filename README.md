@@ -64,6 +64,19 @@ network and proxies to `portfolio:8080`. On the homelab, `compose.tunnel.yaml` a
 `127.0.0.1:8080` for the `cloudflared` running on the host. Postgres is `db:5432`, and the API applies
 `api/migrations/*.sql` when it starts. `POSTGRES_PASSWORD` only applies when the `pgdata` volume is first created.
 
+## Admin page (photos and blog)
+
+Photos and blog posts live in Postgres, and images in the `media` volume, so you can add or publish them without a rebuild or any downtime. The Go server fills the pages in on every request (`api/pages.go`); Astro only renders the markup with `@@TOKENS@@` in it (`Photos`, `Blog`, `PostCard`, `src/pages/shell/post.astro`). Experience, projects and everything else still come from files.
+
+- **Where:** a second listener, port 8081, that is never on the Cloudflare tunnel. Locally it is http://localhost:8081 (`just all`). On the server it is bound to `127.0.0.1` and reached over Tailscale only:
+  `sudo tailscale serve --bg --https=8443 http://127.0.0.1:8081`, then open `https://inyourhouseilongtobe.taile93bba.ts.net:8443`.
+- **Login:** the `ADMIN_PASSWORD` in `.env` (empty turns the admin off). 5 wrong tries a minute, sessions last 14 days, and every change needs an `X-Requested-With` header on top of a SameSite=Strict cookie.
+- **Photos:** upload JPEG, PNG, WebP or GIF up to 25 MB. `vipsthumbnail` applies the EXIF rotation, strips all metadata (GPS, camera) and writes a 2000px and a 600px WebP. Add, edit, reorder and delete from the grid.
+- **Blog:** Markdown editor with live preview, paste or drop an image to upload it, drafts autosave, a cover image, publish and unpublish. HTML is sanitized on save, so raw HTML in a post is dropped.
+- **First time:** open the Photos tab and press **Import existing photos and posts**. It copies what was in `photos.yaml` and `src/content/blog` into the database once. After that those files are only history.
+- **Backups (not set up yet):** everything to save is the `pgdata` and `media` volumes. `docker compose exec db pg_dump` plus a tar of `media` is the whole job.
+- **Dev:** `npm run dev` shows the raw `@@TOKENS@@`. Use `just all` to see the real pages.
+
 ## Where the words live
 
 Everything you'd edit is content, not code:

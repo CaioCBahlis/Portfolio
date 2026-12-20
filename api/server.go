@@ -14,7 +14,10 @@ import (
 
 // newRouter serves the API under /api and, when staticDir is set, the Astro
 // build everywhere else.
-func newRouter(music *MusicCache, guestbook *Guestbook, playlist *Playlist, staticDir string) http.Handler {
+//
+// Pages and media (optional) serve the content managed from the admin page
+// and take priority over the static files.
+func newRouter(music *MusicCache, guestbook *Guestbook, playlist *Playlist, staticDir string, content ...*Content) http.Handler {
 	r := chi.NewRouter()
 	r.Use(middleware.Recoverer, middleware.GetHead)
 
@@ -41,6 +44,19 @@ func newRouter(music *MusicCache, guestbook *Guestbook, playlist *Playlist, stat
 		r.Post("/playlist", playlist.add)
 	})
 
+	if len(content) > 0 && content[0] != nil {
+		c := content[0]
+		r.Handle("/media/*", c.Media.Handler())
+		r.Get("/rss.xml", c.Pages.RSS)
+		r.Get("/sitemap-posts.xml", c.Pages.SitemapPosts)
+		r.Get("/blog", func(w http.ResponseWriter, r *http.Request) { http.Redirect(w, r, "/blog/", http.StatusMovedPermanently) })
+		r.Get("/blog/", c.Pages.BlogIndex)
+		r.Get("/blog/{slug}/", c.Pages.BlogPost)
+		r.Get("/photos", func(w http.ResponseWriter, r *http.Request) { http.Redirect(w, r, "/photos/", http.StatusMovedPermanently) })
+		r.Get("/photos/", c.Pages.Gallery)
+		r.Get("/", c.Pages.Home)
+		r.Get("/shell/*", http.NotFound) // build scaffolding, not pages
+	}
 	if staticDir != "" {
 		r.Get("/*", static(staticDir))
 	}
@@ -66,4 +82,10 @@ func writeJSON(w http.ResponseWriter, status int, body any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	json.NewEncoder(w).Encode(body)
+}
+
+// Content is what the admin page manages: live pages plus the image files.
+type Content struct {
+	Pages *Pages
+	Media *Media
 }

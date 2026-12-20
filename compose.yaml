@@ -11,9 +11,13 @@ services:
     env_file: .env
     environment:
       POSTGRES_HOST: db
+      SITE_URL: ${SITE_URL:-}
     depends_on:
       db:
         condition: service_healthy
+    # Uploaded photos and post images. Back this volume up with pgdata.
+    volumes:
+      - media:/data/media
     networks:
       - portfolio_internal
       - egress
@@ -53,3 +57,4 @@ networks:
 
 volumes:
   pgdata:
+  media:

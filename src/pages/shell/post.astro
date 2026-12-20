@@ -1,40 +1,23 @@
 ---
-import { Image } from 'astro:assets';
-import { render } from 'astro:content';
+// Scaffolding for every blog post. The Go server fills the @@TOKENS@@ from
+// Postgres (api/pages.go), so publishing never needs a rebuild. Not a real page.
 import Base from '../../layouts/Base.astro';
 import Nav from '../../components/Nav.astro';
 import Footer from '../../components/Footer.astro';
-import { getPosts } from '../../lib/posts';
-import { postDate } from '../../lib/format';
-
-export async function getStaticPaths() {
-  const posts = await getPosts();
-  return posts.map((post, i) => ({
-    params: { slug: post.id },
-    props: { post, newer: posts[i - 1], older: posts[i + 1] },
-  }));
-}
-
-const { post, newer, older } = Astro.props;
-const { Content } = await render(post);
-const words = post.body?.split(/\s+/).filter(Boolean).length ?? 0;
-const minutes = Math.max(1, Math.round(words / 230));
 ---
 
-<Base title={`${post.data.title} · Caio`} description={post.data.summary} type="article">
+<Base title="@@TITLE@@ · Caio" description="@@DESC@@" image="/@@OGIMG@@" canonical="/blog/@@SLUG@@/" type="article">
   <div class="s-white top"><Nav /></div>
   <main id="main" class="s-white">
     <article>
       <a href="/blog/" class="back">← ALL POSTS</a>
-      <div class="hero">
-        {post.data.cover ? <Image src={post.data.cover} alt={post.data.coverAlt ?? ''} widths={[720, 1440]} sizes="(max-width: 760px) 100vw, 720px" loading="eager" /> : <span>Header image</span>}
-      </div>
-      <p class="meta"><time datetime={post.data.date.toISOString()}>{postDate(post.data.date)}</time> · {minutes} MIN READ</p>
-      <h1>{post.data.title}</h1>
-      <div class="prose"><Content /></div>
+      <div class="hero">@@HERO@@</div>
+      <p class="meta"><time datetime="@@ISODATE@@">@@DATE@@</time> · @@MINUTES@@ MIN READ</p>
+      <h1>@@TITLE@@</h1>
+      <div class="prose">@@BODY@@</div>
       <nav class="pager" aria-label="More posts">
-        {older ? <a href={`/blog/${older.id}/`}>← {older.data.title}</a> : <span />}
-        {newer ? <a href={`/blog/${newer.id}/`}>{newer.data.title} →</a> : <span />}
+        @@IF:OLDER@@<a href="/blog/@@OLDER_SLUG@@/">← @@OLDER_TITLE@@</a>@@/IF:OLDER@@@@IF:NOOLDER@@<span></span>@@/IF:NOOLDER@@
+        @@IF:NEWER@@<a href="/blog/@@NEWER_SLUG@@/">@@NEWER_TITLE@@ →</a>@@/IF:NEWER@@@@IF:NONEWER@@<span></span>@@/IF:NONEWER@@
       </nav>
     </article>
   </main>
@@ -51,6 +34,7 @@ const minutes = Math.max(1, Math.round(words / 230));
   h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.1; margin: 10px 0 24px; }
   .prose { font-size: 19px; line-height: 1.7; color: #2b2b2b; }
   .prose :global(a) { text-decoration: underline; text-decoration-color: var(--orange); text-underline-offset: 3px; }
+  .prose :global(img) { max-width: 100%; height: auto; }
   .prose :global(blockquote) { margin: 28px 0; padding-left: 18px; border-left: 4px solid var(--orange); font-family: var(--f-display); font-size: 24px; color: #141414; }
   .prose :global(code) { font-size: 0.9em; background: #f4f4f2; padding: 1px 5px; }
   .pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 48px; padding-top: 20px; border-top: 1px dashed var(--line); font-family: var(--f-mono); font-size: 13px; }

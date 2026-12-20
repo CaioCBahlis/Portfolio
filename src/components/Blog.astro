@@ -1,21 +1,17 @@
 ---
 import SectionHead from './ui/SectionHead.astro';
 import PostCard from './ui/PostCard.astro';
-import { getPosts } from '../lib/posts';
-
-const posts = (await getPosts()).slice(0, 3);
 ---
 
 <section id="blog" class="s-black grid-bg" aria-labelledby="blog-title">
   <div class="wrap">
     <SectionHead number="03" kicker="writing" title="Blog" note="(new posts below)" id="blog-title" />
-    {
-      posts.length > 0 ? (
-        <div class="posts">{posts.map((p) => <PostCard post={p} />)}</div>
-      ) : (
-        <p class="empty">The first post is on its way.</p>
-      )
-    }
+    @@IF:HASPOSTS@@
+    <div class="posts">@@POSTS@@<PostCard />@@/POSTS@@</div>
+    @@/IF:HASPOSTS@@
+    @@IF:NOPOSTS@@
+    <p class="empty">The first post is on its way.</p>
+    @@/IF:NOPOSTS@@
     <div class="all"><a href="/blog/">ALL POSTS →</a></div>
   </div>
 </section>

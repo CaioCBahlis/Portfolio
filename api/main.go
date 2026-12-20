@@ -5,6 +5,7 @@ package main
 import (
 	"cmp"
 	"context"
+	"errors"
 	"log/slog"
 	"net/http"
 	"os"
@@ -27,6 +28,7 @@ func run() error {
 	var notes noteStore
 	var saved musicStore
 	var songs songStore
+	var content contentStore
 	if url := databaseURL(); url == "" {
 		slog.Warn("POSTGRES_PASSWORD not set, /api/guestbook will return 503")
 	} else {
@@ -35,7 +37,7 @@ func run() error {
 			return err
 		}
 		defer db.Close()
-		notes, saved, songs = pgStore{db}, pgStore{db}, pgStore{db}
+		notes, saved, songs, content = pgStore{db}, pgStore{db}, pgStore{db}, pgStore{db}
 	}
 
 	id, secret, refresh := os.Getenv("SPOTIFY_CLIENT_ID"), os.Getenv("SPOTIFY_CLIENT_SECRET"), os.Getenv("SPOTIFY_REFRESH_TOKEN")
@@ -54,9 +56,29 @@ func run() error {
 	playlist := NewPlaylist(songs, spotify, playlistID)
 	go playlist.Run(ctx)
 
+	media := NewMedia(cmp.Or(os.Getenv("MEDIA_DIR"), "media"))
+	var site *Content
+	if content != nil {
+		site = &Content{Pages: NewPages(os.Getenv("STATIC_DIR"), content, os.Getenv("SITE_URL")), Media: media}
+	}
+	var admin *http.Server
+	if pw := os.Getenv("ADMIN_PASSWORD"); pw != "" && content != nil {
+		a := NewAdmin(content, media, pw)
+		a.staticDir = os.Getenv("STATIC_DIR")
+		admin = &http.Server{Addr: cmp.Or(os.Getenv("ADMIN_ADDR"), ":8081"), Handler: a.Router(), ReadHeaderTimeout: 5 * time.Second}
+		go func() {
+			if err := admin.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+				slog.Error("admin listener stopped", "err", err)
+			}
+		}()
+		slog.Info("admin listening", "addr", admin.Addr)
+	} else {
+		slog.Warn("ADMIN_PASSWORD or the database is not set, the admin page is off")
+	}
+
 	srv := &http.Server{
 		Addr:              ":" + cmp.Or(os.Getenv("PORT"), "8080"),
-		Handler:           newRouter(music, NewGuestbook(notes), playlist, os.Getenv("STATIC_DIR")),
+		Handler:           newRouter(music, NewGuestbook(notes), playlist, os.Getenv("STATIC_DIR"), site),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 	srv.RegisterOnShutdown(music.Close)
@@ -71,5 +93,8 @@ func run() error {
 	}
 	shutdown, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
+	if admin != nil {
+		admin.Shutdown(shutdown)
+	}
 	return srv.Shutdown(shutdown)
 }
