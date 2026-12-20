@@ -1,5 +1,9 @@
 # One entry per polaroid. Put the image in src/assets/photos/ and give its file name.
-- { id: p1, caption: "[caption]", tilt: -3 }
-- { id: p2, caption: "[caption]", tilt: 2 }
-- { id: p3, caption: "[caption]", tilt: -1.5 }
-- { id: p4, caption: "[caption]", tilt: 3 }
+- { id: p1, file: park-pavilion.webp, alt: "A white pavilion with a red roof among trees under a blue sky", caption: "park pavilion", tilt: -3 }
+- { id: p2, file: moon-beach.webp, alt: "A full moon over a dark beach, its light on the wet sand", caption: "moon on the sand", tilt: 2 }
+- { id: p3, file: bridge-dusk.webp, alt: "Bridge cables against a city skyline at dusk", caption: "bridge at dusk", tilt: -1.5 }
+- { id: p4, file: fireworks.webp, alt: "A gold firework bursting over a dark waterfront", caption: "fireworks", tilt: 3 }
+- { id: p5, file: positano-night.webp, alt: "A hillside town lit up at night above the sea", caption: "Positano at night", tilt: 2 }
+- { id: p6, file: venice.webp, alt: "A domed church and bell tower seen from the water in Venice", caption: "Venice", tilt: -2 }
+- { id: p7, file: storm-light.webp, alt: "Dark storm clouds with rays of light over the water", caption: "storm light", tilt: 1.5 }
+- { id: p8, file: balcony-reading.webp, alt: "A book held on a balcony overlooking green trees and a city skyline", caption: "balcony reading", tilt: -2.5 }
