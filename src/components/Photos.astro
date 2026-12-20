@@ -21,10 +21,12 @@ const tapes = [6, -4, 3, -6];
           return (
             <li class="pol" style={`--t:${p.data.tilt}deg; --tape:${tapes[i % tapes.length]}deg`}>
               <span class="tape" aria-hidden="true" />
-              <figure>
-                {img ? <Image src={img} alt={p.data.alt ?? p.data.caption} widths={[300, 600]} sizes="(max-width: 760px) 45vw, 230px" /> : <span class="ph">Photo</span>}
-                <figcaption>{p.data.caption}</figcaption>
-              </figure>
+              <button type="button" class="open" data-open={`photo-${p.id}`} aria-haspopup="dialog" aria-label={`Open photo: ${p.data.caption}`}>
+                <figure>
+                  {img ? <Image src={img} alt={p.data.alt ?? p.data.caption} widths={[300, 600]} sizes="(max-width: 760px) 45vw, 230px" /> : <span class="ph">Photo</span>}
+                  <figcaption>{p.data.caption}</figcaption>
+                </figure>
+              </button>
             </li>
           );
         })
@@ -33,6 +35,23 @@ const tapes = [6, -4, 3, -6];
   </div>
 </section>
 
+{
+  photos.map((p) => {
+    const img = p.data.file ? byName.get(p.data.file) : undefined;
+    return (
+      <dialog id={`photo-${p.id}`} data-hash class="sheet lightbox" aria-labelledby={`photo-${p.id}-t`}>
+        <button class="sheet-close" data-close>✕ CLOSE</button>
+        <div class="lb-card">
+          {img && <Image src={img} alt={p.data.alt ?? p.data.caption} widths={[800, 1200]} sizes="(max-width: 760px) 90vw, 760px" />}
+          <h3 id={`photo-${p.id}-t`}>{p.data.caption}</h3>
+          {p.data.desc && <p class="desc">{p.data.desc}</p>}
+          {p.data.note && <p class="note">{p.data.note}</p>}
+        </div>
+      </dialog>
+    );
+  })
+}
+
 <style>
   .rail { height: 6px; background: #141414; border-radius: 3px; box-shadow: 0 2px 0 rgba(255, 255, 255, 0.35); display: flex; justify-content: space-between; padding: 0 8px; }
   .rail span { width: 10px; height: 10px; margin-top: -2px; border-radius: 50%; background: #5c5c5c; }
@@ -40,8 +59,16 @@ const tapes = [6, -4, 3, -6];
   .pol { position: relative; background: #fff; padding: 12px 12px 14px; box-shadow: 4px 6px 0 rgba(20, 20, 20, 0.85); transform: rotate(var(--t)); transition: transform 0.25s; }
   .pol:hover { transform: rotate(0) translateY(-4px); }
   .tape { position: absolute; top: -12px; left: 30%; width: 86px; height: 24px; background: rgba(255, 255, 255, 0.55); border: 1px solid rgba(20, 20, 20, 0.12); transform: rotate(var(--tape)); }
+  .open { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: zoom-in; text-align: inherit; }
+  .open:focus-visible { outline: 3px solid #141414; outline-offset: 4px; }
   figure { margin: 0; display: flex; flex-direction: column; gap: 8px; }
   figure :global(img), .ph { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; display: flex; align-items: center; justify-content: center; background: #e4e4e4; color: #5c5c5c; font-size: 13px; }
   figcaption { font-family: var(--f-hand); font-size: 22px; color: #141414; text-align: center; }
+  .lightbox { width: min(820px, calc(100vw - 32px)); }
+  .lb-card { clear: both; background: #fff; color: #141414; padding: 18px 18px 26px; box-shadow: 6px 8px 0 rgba(0, 0, 0, 0.5); transform: rotate(-0.8deg); }
+  .lb-card :global(img) { display: block; width: 100%; height: auto; max-height: 56dvh; object-fit: contain; background: #ece8e1; }
+  .lb-card h3 { margin: 16px 0 4px; font-family: var(--f-hand); font-size: 32px; font-weight: 700; }
+  .lb-card .desc { margin: 0; font-size: 16px; line-height: 1.5; color: #3a3a3a; }
+  .lb-card .note { margin: 18px 0 0; font-family: var(--f-hand); font-size: 28px; line-height: 1.25; color: #1f3a8a; transform: rotate(-1.5deg); }
   @media (max-width: 760px) { .wall { grid-template-columns: repeat(2, 1fr); gap: 18px; } }
 </style>

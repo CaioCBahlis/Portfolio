@@ -84,6 +84,8 @@ const photos = defineCollection({
     file: z.string().optional(), // a file name in src/assets/photos/
     alt: z.string().optional(),
     caption: z.string(),
+    desc: z.string().optional(), // a short description shown when the polaroid is opened
+    note: z.string().optional(), // the handwritten note on the opened polaroid
     tilt: z.number().default(0),
   }),
 });
