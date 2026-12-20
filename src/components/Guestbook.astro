@@ -68,13 +68,19 @@ const stickers = [
   fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
   input:not([type='radio']), textarea { width: 100%; font: inherit; font-size: 16px; padding: 10px 12px; border: 2px solid #141414; background: #fff; color: #141414; resize: none; }
   fieldset[disabled] input, fieldset[disabled] textarea { background: #f4f4f2; }
-  .stk { display: flex; align-items: center; gap: 10px; }
-  .stk > span { font-family: var(--f-mono); font-size: 12px; color: #5c5c5c; }
-  .st { position: relative; display: inline-flex; }
-  .st input { position: absolute; opacity: 0; inset: 0; margin: 0; }
-  .shape { width: 28px; height: 28px; display: block; }
-  .st input:checked + .shape { outline: 2px solid #141414; outline-offset: 3px; }
-  .st input:focus-visible + .shape { outline: 3px solid var(--orange); outline-offset: 3px; }
+  .stk { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .stk > span { font-family: var(--f-mono); font-size: 12px; color: #5c5c5c; margin-right: 6px; }
+  /* The ring sits on the label: clip-path on the star and triangle would cut off an outline on the shape itself. */
+  .st { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 2px solid transparent; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+  .st input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .shape { width: 28px; height: 28px; display: block; transition: transform 0.18s cubic-bezier(0.3, 1.6, 0.5, 1); }
+  .st:hover { background: #f4f4f2; border-color: #c9c9c4; }
+  .st:hover .shape { transform: scale(1.25) rotate(-8deg); }
+  .st:has(input:checked) { border-color: #141414; }
+  .st:has(input:checked) .shape { transform: scale(1.1); }
+  .st:has(input:focus-visible) { outline: 3px solid var(--orange); outline-offset: 2px; }
+  .note .shape { cursor: default; }
+  @media (prefers-reduced-motion: reduce) { .shape, .st { transition: none; } .st:hover .shape { transform: none; } }
   .dot { border-radius: 50%; background: var(--orange); }
   .square { background: #141414; }
   .tri { background: var(--sky); clip-path: polygon(50% 0, 100% 100%, 0 100%); }

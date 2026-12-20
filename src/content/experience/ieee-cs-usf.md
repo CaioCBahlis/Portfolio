@@ -2,8 +2,8 @@
 order: 6
 company: IEEE-CS USF
 role: Tech Leader
-start: "[YEAR]"
-end: "[YEAR]"
+start: AUG 2025
+end: now
 logo: ../../assets/logos/ieee.png
 label: [IEEE-CS, USF]
 tilt: -2.5
