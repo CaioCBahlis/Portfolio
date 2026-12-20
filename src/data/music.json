@@ -1,9 +1,9 @@
 {
-  "_note": "Build-time snapshot. After launch the homelab API serves this live at GET /music and the page falls back to this file.",
-  "nowPlaying": { "title": "[Song]", "artist": "[Artist]", "playing": false, "lastPlayed": "[2h ago]" },
+  "_note": "Shown until /api/music answers, and whenever it has no data. Taken from Spotify on 2026-12-18.",
+  "nowPlaying": { "title": "Night City - R E L 's Version", "artist": "R E L", "playing": false, "lastPlayed": "DEC 18", "url": "https://open.spotify.com/track/00QOvISwRs4IG1WcAaSS12", "cover": "https://i.scdn.co/image/ab67616d00001e02ed706ddbc61e95665bb139a9" },
   "topAlbums": [
-    { "title": "[Album]", "artist": "[Artist]", "url": "" },
-    { "title": "[Album]", "artist": "[Artist]", "url": "" },
-    { "title": "[Album]", "artist": "[Artist]", "url": "" }
+    { "title": "I Love My Computer", "artist": "Ninajirachi", "url": "https://open.spotify.com/album/77CZUF57sYqgtznUe3OikQ", "cover": "https://i.scdn.co/image/ab67616d00001e023b9b742c5c525af6e6767d87" },
+    { "title": "Pretty Hate Machine", "artist": "Nine Inch Nails", "url": "https://open.spotify.com/album/3umFHeEpc4yLXtrRcv9gLN", "cover": "https://i.scdn.co/image/ab67616d00001e029764c0993e45db213f0e359f" },
+    { "title": "Cyberpunk 2077: Radio, Vol. 2 (Original Soundtrack)", "artist": "Various Artists", "url": "https://open.spotify.com/album/1VGVJdmvOSRK2w9RKXk18A", "cover": "https://i.scdn.co/image/ab67616d00001e02a91a5b301baac1f46e6f30eb" }
   ]
 }

@@ -2,8 +2,9 @@
 order: 5
 company: Brasa at USF
 role: Lead Software Developer
-start: "[YEAR]"
-end: "[YEAR]"
+start: MAY 2025
+end: SEP 2026
+logo: ../../assets/logos/brasa.jpg
 label: [BRASA AT, USF]
 tilt: 2.5
 oneLiner: "[One line: what you built for them.]"

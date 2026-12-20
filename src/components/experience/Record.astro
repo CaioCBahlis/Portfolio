@@ -7,6 +7,7 @@ import Disc from '../ui/Disc.astro';
 interface Props { entry: CollectionEntry<'experience'>; dialogId: string; }
 const { entry, dialogId } = Astro.props;
 const e = entry.data;
+const isNow = (e.end ?? '').toLowerCase() === 'now';
 ---
 
 <a href={`#${dialogId}`} data-open={dialogId} class:list={['rec', e.featured && 'featured']} style={`--r:${e.tilt}deg`} aria-haspopup="dialog">
@@ -27,9 +28,15 @@ const e = entry.data;
           </div>
         )
       }
-      <div class="brass">
-        <strong>{e.company}</strong>
-        <span>{e.role} · {e.start}</span>
+      <div class="plq">
+        <div class="brass">
+          <strong>{e.company}</strong>
+          <span>{e.role}</span>
+        </div>
+        <div class="when">
+          <span>{e.start}</span>
+          {e.end && <span class:list={[isNow && 'now']}>– {isNow ? 'NOW' : e.end}</span>}
+        </div>
       </div>
     </div>
   </div>
@@ -58,9 +65,12 @@ const e = entry.data;
   .award { background: #141414; color: #fff; padding: 8px 18px; display: flex; flex-direction: column; align-items: center; gap: 2px; box-shadow: inset 0 0 0 2px #5c5c5c; }
   .award span { font-family: var(--f-mono); font-size: 10px; letter-spacing: 0.24em; color: #bdbdbd; }
   .award strong { font-family: var(--f-display); font-size: 15px; letter-spacing: 0.06em; color: var(--orange); }
-  .brass { margin-bottom: -34px; position: relative; z-index: 2; background: linear-gradient(180deg, #e9e2cf, #cbbf9e); padding: 6px 12px; border: 1px solid #8c7a4a; display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 150px; text-align: center; }
+  .plq { margin-bottom: -34px; position: relative; z-index: 2; display: flex; align-items: stretch; gap: 8px; max-width: calc(100% + 40px); }
+  .when { background: linear-gradient(180deg, #e9e2cf, #cbbf9e); color: #141414; border: 1px solid #8c7a4a; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -1px 0 rgba(0, 0, 0, 0.15); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5); padding: 6px 12px; display: flex; flex-direction: column; justify-content: center; font-family: var(--f-mono); font-weight: 700; font-size: 16px; line-height: 1.25; letter-spacing: 0.08em; white-space: nowrap; }
+  .when .now { color: #c43d06; } /* darker orange keeps contrast on brass */
+  .brass { position: relative; background: linear-gradient(180deg, #e9e2cf, #cbbf9e); padding: 6px 12px; border: 1px solid #8c7a4a; display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 150px; text-align: center; }
   .brass strong { font-family: var(--f-display); font-size: 15px; letter-spacing: 0.04em; text-transform: uppercase; }
-  .brass span { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.1em; }
+  .brass span { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.1em; }
   @media (prefers-reduced-motion: reduce) {
     .crk, .dsc, .rec { transition: none; }
     .dsc :global(svg) { animation: none; }

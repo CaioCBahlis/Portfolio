@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin · Caio</title>
+<style>
+  :root { --bg:#141414; --panel:#1e1e1e; --line:#363636; --text:#f2f2f2; --muted:#a0a0a0; --orange:#ff6a1a; --red:#ff5d5d; --green:#5fd38d; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 system-ui, sans-serif; background:var(--bg); color:var(--text); }
+  header { display:flex; gap:12px; align-items:center; padding:12px 20px; border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--bg); z-index:2; }
+  header h1 { font-size:15px; margin:0 12px 0 0; letter-spacing:.12em; text-transform:uppercase; }
+  header .sp { flex:1; }
+  main { max-width:1100px; margin:0 auto; padding:20px; }
+  button, .btn { font:inherit; background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:6px; padding:7px 14px; cursor:pointer; }
+  button:hover { border-color:var(--orange); }
+  button.primary { background:var(--orange); border-color:var(--orange); color:#111; font-weight:600; }
+  button.danger { color:var(--red); }
+  button.tab[aria-pressed=true] { border-color:var(--orange); color:var(--orange); }
+  button:disabled { opacity:.5; cursor:default; }
+  input, textarea { font:inherit; width:100%; background:#111; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:8px 10px; }
+  textarea { resize:vertical; }
+  label { display:block; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:12px 0 4px; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:20px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:16px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; overflow:hidden; display:flex; flex-direction:column; }
+  .card img { width:100%; aspect-ratio:1; object-fit:cover; display:block; background:#000; }
+  .card .body { padding:10px; display:flex; flex-direction:column; gap:6px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .row > * { flex:0 0 auto; }
+  .row > .grow { flex:1 1 200px; }
+  .msg { min-height:1.4em; font-size:13px; color:var(--muted); }
+  .msg.err { color:var(--red); } .msg.ok { color:var(--green); }
+  .login { max-width:340px; margin:18vh auto; }
+  .posts li { list-style:none; display:flex; gap:12px; align-items:center; padding:10px 0; border-bottom:1px solid var(--line); }
+  .posts { padding:0; margin:0; }
+  .pill { font-size:11px; letter-spacing:.1em; text-transform:uppercase; padding:2px 8px; border-radius:99px; border:1px solid var(--line); color:var(--muted); }
+  .pill.pub { color:var(--green); border-color:var(--green); }
+  .editor { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .editor textarea { min-height:55vh; font:14px/1.55 ui-monospace, monospace; }
+  .preview { background:#fff; color:#2b2b2b; border-radius:6px; padding:18px 22px; min-height:55vh; overflow:auto; font:17px/1.65 Georgia, serif; }
+  .preview img { max-width:100%; } .preview blockquote { border-left:4px solid var(--orange); margin:1em 0; padding-left:14px; }
+  .preview code { background:#f1f1ee; padding:1px 4px; }
+  .cover { width:160px; aspect-ratio:16/10; object-fit:cover; border-radius:6px; background:#000; }
+  .drop { outline:2px dashed var(--orange); outline-offset:-6px; }
+  [hidden] { display:none !important; }
+  @media (max-width: 800px) { .editor { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const h = (tag, props = {}, ...kids) => {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v); else if (k === 'class') el.className = v; else if (v === true) el.setAttribute(k, ''); else if (v !== false && v != null) el.setAttribute(k, v);
+  }
+  el.append(...kids.flat().filter((x) => x != null && x !== false));
+  return el;
+};
+const app = $('#app');
+
+async function api(path, { method = 'GET', body, form } = {}) {
+  const res = await fetch('/api' + path, {
+    method, credentials: 'same-origin',
+    headers: { 'X-Requested-With': 'admin', ...(body ? { 'Content-Type': 'application/json' } : {}) },
+    body: form || (body ? JSON.stringify(body) : undefined),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401 && path !== '/login') { showLogin(); throw new Error('sign in first'); }
+  if (!res.ok) throw new Error(data.error || 'request failed (' + res.status + ')');
+  return data;
+}
+function say(el, text, kind = '') { el.textContent = text; el.className = 'msg ' + kind; }
+
+// ---------- login ----------
+function showLogin() {
+  const msg = h('p', { class: 'msg' });
+  const pw = h('input', { type: 'password', autocomplete: 'current-password', autofocus: true });
+  const go = async (e) => {
+    e.preventDefault();
+    try { await api('/login', { method: 'POST', body: { password: pw.value } }); start(); } catch (err) { say(msg, err.message, 'err'); }
+  };
+  app.replaceChildren(h('form', { class: 'panel login', onsubmit: go }, h('h1', {}, 'Admin'), h('label', {}, 'Password'), pw, h('p'), h('button', { class: 'primary' }, 'Sign in'), msg));
+}
+
+// ---------- shell ----------
+let tab = 'photos';
+function start() {
+  const body = h('main');
+  const tabs = ['photos', 'posts'].map((t) => h('button', { class: 'tab', 'aria-pressed': String(t === tab), onclick: () => { tab = t; start(); } }, t[0].toUpperCase() + t.slice(1)));
+  app.replaceChildren(
+    h('header', {}, h('h1', {}, 'Admin'), ...tabs, h('span', { class: 'sp' }),
+      h('a', { href: 'about:blank', hidden: true }),
+      h('button', { onclick: async () => { await api('/logout', { method: 'POST' }); showLogin(); } }, 'Sign out')),
+    body);
+  (tab === 'photos' ? photosView : postsView)(body).catch((e) => body.prepend(h('p', { class: 'msg err' }, e.message)));
+}
+
+// ---------- photos ----------
+async function photosView(root) {
+  const photos = await api('/photos');
+  const posts = tab === 'photos' ? await api('/posts') : [];
+  const msg = h('p', { class: 'msg' });
+  const file = h('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp,image/gif', multiple: true });
+  const caption = h('input', { placeholder: 'e.g. Venice' }), desc = h('textarea', { rows: 2 }), note = h('input', { placeholder: 'the handwritten bit' }), tilt = h('input', { type: 'number', step: '0.5', min: -10, max: 10, value: 0 });
+  const add = async () => {
+    const files = [...file.files];
+    if (!files.length) return say(msg, 'choose at least one image', 'err');
+    for (const [i, f] of files.entries()) {
+      say(msg, `Uploading ${i + 1} of ${files.length}…`);
+      const form = new FormData();
+      form.append('image', f);
+      form.append('caption', files.length > 1 ? (caption.value || f.name.replace(/\.[^.]+$/, '')) + (caption.value ? ' ' + (i + 1) : '') : caption.value || f.name.replace(/\.[^.]+$/, ''));
+      form.append('desc', desc.value); form.append('note', note.value); form.append('tilt', tilt.value || 0);
+      try { await api('/photos', { method: 'POST', form }); } catch (e) { return say(msg, f.name + ': ' + e.message, 'err'); }
+    }
+    start();
+  };
+  const upload = h('div', { class: 'panel' },
+    h('div', { class: 'row' }, h('strong', {}, 'Add photos'), h('span', { class: 'msg' }, 'JPEG, PNG, WebP or GIF up to 25 MB. Converted to WebP, location and camera data removed.')),
+    h('label', {}, 'Image(s)'), file,
+    h('label', {}, 'Caption (defaults to the file name)'), caption,
+    h('label', {}, 'Description (shown when opened)'), desc,
+    h('label', {}, 'Handwritten note'), note,
+    h('label', {}, 'Tilt in degrees (-10 to 10)'), tilt,
+    h('p'), h('button', { class: 'primary', onclick: add }, 'Upload'), msg);
+
+  const imp = (photos.length === 0 && posts.length === 0) && h('div', { class: 'panel' },
+    h('p', {}, 'The site build still holds your original photos and posts. Import them once to manage them here.'),
+    h('button', { onclick: async () => { try { const r = await api('/import', { method: 'POST' }); say(msg, `Imported ${r.photos} photos and ${r.posts} posts.`, 'ok'); setTimeout(start, 800); } catch (e) { say(msg, e.message, 'err'); } } }, 'Import existing photos and posts'));
+
+  const cards = photos.map((p, i) => {
+    const m = h('span', { class: 'msg' });
+    const c = h('input', { value: p.caption }), d = h('textarea', { rows: 2 }, p.desc), n = h('input', { value: p.note, placeholder: 'note' }), a = h('input', { value: p.alt, placeholder: 'alt text' }), t = h('input', { type: 'number', step: '0.5', min: -10, max: 10, value: p.tilt });
+    const move = async (dir) => {
+      const ids = photos.map((x) => x.id); const j = i + dir; if (j < 0 || j >= ids.length) return;
+      [ids[i], ids[j]] = [ids[j], ids[i]];
+      await api('/photos/order', { method: 'PUT', body: { ids } }); start();
+    };
+    return h('div', { class: 'card' }, h('img', { src: p.thumb, alt: p.alt, loading: 'lazy' }),
+      h('div', { class: 'body' }, c, d, n, a, h('div', { class: 'row' }, h('span', { class: 'msg' }, 'tilt'), h('span', { style: 'width:80px' }, t)),
+        h('div', { class: 'row' },
+          h('button', { onclick: () => move(-1), disabled: i === 0, title: 'Earlier' }, '←'), h('button', { onclick: () => move(1), disabled: i === photos.length - 1, title: 'Later' }, '→'),
+          h('button', { class: 'primary', onclick: async () => { try { await api('/photos/' + p.id, { method: 'PATCH', body: { caption: c.value, desc: d.value, note: n.value, alt: a.value, tilt: Number(t.value) } }); say(m, 'saved', 'ok'); } catch (e) { say(m, e.message, 'err'); } } }, 'Save'),
+          h('button', { class: 'danger', onclick: async () => { if (confirm('Delete "' + p.caption + '" for good?')) { await api('/photos/' + p.id, { method: 'DELETE' }); start(); } } }, 'Delete')), m));
+  });
+  root.append(...[imp, upload, h('p', { class: 'msg' }, photos.length + ' photos. The first ones show on the home page wall.'), h('div', { class: 'grid' }, cards)].filter(Boolean));
+}
+
+// ---------- posts ----------
+async function postsView(root) {
+  const posts = await api('/posts');
+  root.append(h('div', { class: 'row' }, h('button', { class: 'primary', onclick: () => editor(root, null) }, 'New post')),
+    posts.length ? h('ul', { class: 'posts' }, posts.map((p) => h('li', {},
+      p.coverThumb ? h('img', { class: 'cover', style: 'width:72px', src: p.coverThumb }) : null,
+      h('div', { class: 'grow', style: 'flex:1' }, h('strong', {}, p.title || '(untitled)'), h('div', { class: 'msg' }, '/blog/' + p.slug + '/ · edited ' + new Date(p.updatedAt).toLocaleString())),
+      h('span', { class: 'pill ' + (p.status === 'published' ? 'pub' : '') }, p.status),
+      p.status === 'published' ? h('a', { href: '/blog/' + p.slug + '/', target: '_blank', rel: 'noopener', class: 'msg' }, '') : null,
+      h('button', { onclick: () => editor(root, p.id) }, 'Edit')))) : h('p', { class: 'msg' }, 'No posts yet.'));
+}
+
+async function editor(root, id) {
+  const post = id ? await api('/posts/' + id) : { id: 0, title: '', slug: '', summary: '', markdown: '', cover: '', status: 'draft' };
+  const msg = h('p', { class: 'msg' });
+  let dirty = false, timer = 0, saving = false;
+  const title = h('input', { value: post.title, placeholder: 'Title' }), slug = h('input', { value: post.id ? post.slug : '', placeholder: 'made from the title' }), summary = h('input', { value: post.summary, placeholder: 'One or two sentences for cards and search results' });
+  const text = h('textarea', { spellcheck: 'true' }, post.markdown), preview = h('div', { class: 'preview' });
+  const coverImg = h('img', { class: 'cover', src: post.coverThumb || '', hidden: !post.cover });
+  let cover = post.cover;
+  const coverFile = h('input', { type: 'file', accept: 'image/*', onchange: async () => {
+    const f = coverFile.files[0]; if (!f) return; const form = new FormData(); form.append('image', f);
+    try { const r = await api('/upload', { method: 'POST', form }); cover = r.file; coverImg.src = r.thumb; coverImg.hidden = false; touch(); } catch (e) { say(msg, e.message, 'err'); }
+  } });
+
+  let pv = 0;
+  const renderPreview = () => { clearTimeout(pv); pv = setTimeout(async () => { try { preview.innerHTML = (await api('/preview', { method: 'POST', body: { markdown: text.value } })).html; } catch {} }, 250); };
+  const save = async (status) => {
+    if (saving) return; saving = true; clearTimeout(timer);
+    try {
+      const body = { title: title.value, slug: slug.value, summary: summary.value, markdown: text.value, cover, status: status || post.status };
+      const saved = await api(post.id ? '/posts/' + post.id : '/posts', { method: post.id ? 'PUT' : 'POST', body });
+      Object.assign(post, saved); slug.value = saved.slug; dirty = false;
+      say(msg, (status === 'published' ? 'Published' : 'Saved') + ' at ' + new Date().toLocaleTimeString(), 'ok'); refreshButtons();
+    } catch (e) { say(msg, e.message, 'err'); } finally { saving = false; }
+  };
+  // Drafts save themselves a couple of seconds after you stop typing. Published posts only change when you press Save.
+  const touch = () => { dirty = true; say(msg, 'unsaved changes'); clearTimeout(timer); if (post.status === 'draft' && (title.value || text.value)) timer = setTimeout(() => save(), 2500); };
+  for (const el of [title, slug, summary, text]) el.addEventListener('input', touch);
+  text.addEventListener('input', renderPreview);
+
+  const insertImage = async (file) => {
+    const form = new FormData(); form.append('image', file);
+    const mark = '\n![uploading…]()\n'; const at = text.selectionStart; text.setRangeText(mark, at, text.selectionEnd, 'end');
+    try { const r = await api('/upload', { method: 'POST', form }); text.value = text.value.replace(mark, `\n![${file.name.replace(/\.[^.]+$/, '')}](${r.src})\n`); } catch (e) { text.value = text.value.replace(mark, ''); say(msg, e.message, 'err'); }
+    touch(); renderPreview();
+  };
+  text.addEventListener('paste', (e) => { const f = [...e.clipboardData.files].find((x) => x.type.startsWith('image/')); if (f) { e.preventDefault(); insertImage(f); } });
+  text.addEventListener('dragover', (e) => { e.preventDefault(); text.classList.add('drop'); });
+  text.addEventListener('dragleave', () => text.classList.remove('drop'));
+  text.addEventListener('drop', (e) => { text.classList.remove('drop'); const f = [...e.dataTransfer.files].find((x) => x.type.startsWith('image/')); if (f) { e.preventDefault(); insertImage(f); } });
+
+  const pubBtn = h('button', { class: 'primary' }), draftBtn = h('button', {}, 'Save draft'), delBtn = h('button', { class: 'danger', onclick: async () => { if (post.id && confirm('Delete this post for good?')) { await api('/posts/' + post.id, { method: 'DELETE' }); start(); } } }, 'Delete');
+  const viewLink = h('a', { target: '_blank', rel: 'noopener', style: 'color:var(--orange)' }, 'View live');
+  function refreshButtons() {
+    const live = post.status === 'published';
+    pubBtn.textContent = live ? 'Save changes' : 'Publish'; pubBtn.onclick = () => save('published');
+    draftBtn.textContent = live ? 'Unpublish (back to draft)' : 'Save draft'; draftBtn.onclick = () => save('draft');
+    delBtn.hidden = !post.id; viewLink.hidden = !live; viewLink.href = '/blog/' + post.slug + '/';
+  }
+  refreshButtons(); renderPreview();
+  window.onbeforeunload = () => (dirty ? 'You have unsaved changes.' : undefined);
+  root.replaceChildren(
+    h('div', { class: 'row' }, h('button', { onclick: () => { if (!dirty || confirm('Leave without saving?')) { window.onbeforeunload = null; start(); } } }, '← All posts'), h('span', { class: 'sp', style: 'flex:1' }), viewLink, draftBtn, pubBtn, delBtn),
+    msg,
+    h('div', { class: 'panel' }, h('label', {}, 'Title'), title, h('label', {}, 'Summary'), summary, h('label', {}, 'URL slug'), slug,
+      h('label', {}, 'Cover image'), h('div', { class: 'row' }, coverImg, coverFile)),
+    h('div', { class: 'editor' }, h('div', {}, h('label', {}, 'Markdown (paste or drop images right in)'), text), h('div', {}, h('label', {}, 'Preview'), preview)));
+}
+
+api('/me').then(start, showLogin);
+</script>
+</body>
+</html>

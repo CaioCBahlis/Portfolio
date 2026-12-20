@@ -1,0 +1,12 @@
+# Used on the homelab, where cloudflared runs on the host and points to
+# http://localhost:8080. Only that machine can open the port, and Postgres
+# stays on the closed network. To use it, add this to .env on the server:
+#   COMPOSE_FILE=compose.yaml:compose.tunnel.yaml
+# The admin page (port 8081) is never on the tunnel. Reach it over Tailscale:
+#   sudo tailscale serve --bg --https=8443 http://127.0.0.1:8081
+# then open https://inyourhouseilongtobe.taile93bba.ts.net:8443
+services:
+  portfolio:
+    ports:
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:8081:8081"

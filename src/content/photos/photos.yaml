@@ -1,5 +1,14 @@
-# One entry per polaroid. Put the image in src/assets/photos/ and give its file name.
-- { id: p1, caption: "[caption]", tilt: -3 }
-- { id: p2, caption: "[caption]", tilt: 2 }
-- { id: p3, caption: "[caption]", tilt: -1.5 }
-- { id: p4, caption: "[caption]", tilt: 3 }
+# One entry per polaroid. desc and note show when it is opened; note is the handwritten bit. Put the image in src/assets/photos/ and give its file name.
+- { id: p1, file: park-pavilion.webp, alt: "A white pavilion with a red roof among trees under a blue sky", caption: "park pavilion", desc: "A white pavilion with a red roof, framed by trees on a clear day.", note: "[handwritten note]", tilt: -3 }
+- { id: p2, file: moon-beach.webp, alt: "A full moon over a dark beach, its light on the wet sand", caption: "moon on the sand", desc: "A full moon over a dark beach, its light spread across the wet sand.", note: "[handwritten note]", tilt: 2 }
+- { id: p3, file: bridge-dusk.webp, alt: "Bridge cables against a city skyline at dusk", caption: "bridge at dusk", desc: "Bridge cables against the city skyline as the sky turns at dusk.", note: "[handwritten note]", tilt: -1.5 }
+- { id: p4, file: fireworks.webp, alt: "A gold firework bursting over a dark waterfront", caption: "fireworks", desc: "A gold firework bursting over a dark waterfront.", note: "[handwritten note]", tilt: 3 }
+- { id: p5, file: positano-night.webp, alt: "A hillside town lit up at night above the sea", caption: "Positano at night", desc: "A hillside town lit up at night above the sea.", note: "[handwritten note]", tilt: 2 }
+- { id: p6, file: venice.webp, alt: "A domed church and bell tower seen from the water in Venice", caption: "Venice", desc: "A domed church and bell tower, seen from the water in Venice.", note: "[handwritten note]", tilt: -2 }
+- { id: p7, file: storm-light.webp, alt: "Dark storm clouds with rays of light over the water", caption: "storm light", desc: "Dark storm clouds with rays of light breaking over the water.", note: "[handwritten note]", tilt: 1.5 }
+- { id: p8, file: balcony-reading.webp, alt: "A book held on a balcony overlooking green trees and a city skyline", caption: "balcony reading", desc: "A book in hand on a balcony, green trees and the city skyline beyond.", note: "[handwritten note]", tilt: -2.5 }
+- { id: p9, file: church-dome.webp, alt: "A brick church with a green-roofed dome under a deep blue sky", caption: "church dome", desc: "A brick church and its dome against a clear blue sky.", note: "[handwritten note]", tilt: 2.5 }
+- { id: p10, file: garden-cottage.webp, alt: "A white garden arch and a columned cottage on a grey day", caption: "garden cottage", desc: "A white garden arch, hydrangeas and a columned cottage on a grey day.", note: "[handwritten note]", tilt: -2 }
+- { id: p11, file: wonder-wheel.webp, alt: "The Wonder Wheel lit up against a deep blue night sky", caption: "Wonder Wheel", desc: "The Wonder Wheel lit up against the night sky, with the arcade lights below.", note: "[handwritten note]", tilt: 1.5 }
+- { id: p12, file: library-reading-room.webp, alt: "A library reading room with tall windows, wooden shelves and a brass lamp", caption: "reading room", desc: "Tall windows, wooden shelves and a brass lamp in a library reading room.", note: "[handwritten note]", tilt: -3 }
+- { id: p13, file: cat.webp, alt: "A cream-grey cat winking while a hand pets its head", caption: "the boss", desc: "A cream-grey cat winking while getting a head scratch.", note: "[handwritten note]", tilt: 2 }

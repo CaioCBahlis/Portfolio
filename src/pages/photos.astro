@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import Photos from '../components/Photos.astro';
+---
+
+<Base title="Photo gallery · Caio" description="Every photo from the wall.">
+  <div class="s-black"><Nav /></div>
+  <main id="main">
+    <Photos all />
+  </main>
+  <Footer />
+</Base>

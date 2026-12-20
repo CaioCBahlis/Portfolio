@@ -1,8 +1,8 @@
 ---
-order: 1
+order: 3
 company: USF Honors College
 role: Lead Software Engineer
-start: "[YEAR]"
+start: AUG 2025
 end: now
 logo: ../../assets/logos/jghc.jpg
 label: [USF, HONORS, COLLEGE]

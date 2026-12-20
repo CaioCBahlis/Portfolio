@@ -6,9 +6,6 @@ import portrait from '../assets/photos/caio2.jpg';
 
 const site = (await getEntry('site', 'site'))!.data;
 const cmds = site.heroCommands;
-const period = 4.5; // seconds each command stays on screen
-const win = 100 / cmds.length;
-const kf = `@keyframes tw{0%{width:0}${(win * 0.45).toFixed(2)}%,${(win * 0.8).toFixed(2)}%{width:calc(var(--n) * 1ch)}${(win * 0.95).toFixed(2)}%,100%{width:0}}`;
 const isLink = (s: string) => s && !s.startsWith('[');
 ---
 
@@ -21,7 +18,6 @@ const isLink = (s: string) => s && !s.startsWith('[');
       </div>
       <div class="meta">
         <div><strong>Hey, I'm {site.name}</strong><span>{site.name} · {site.title}</span></div>
-        <span class="single">SINGLE</span>
       </div>
       <div class="bar"><span></span></div>
       <div class="times"><span>2:14</span><span>3:36</span></div>
@@ -37,13 +33,10 @@ const isLink = (s: string) => s && !s.startsWith('[');
       <h1 class="ty" style={`--d:0.3s; --s:${`Hey, I'm ${site.name}.`.length}`}>Hey, I'm {site.name}.</h1>
       <p class="ln build" style="--d:1.5s"># I build stuff.</p>
       <p class="ln now" style="--d:1.9s"># currently building <span>{site.currentlyBuilding}</span></p>
-      <div class="ln loop" style="--d:2.2s" aria-hidden="true">
-        <span class="prompt">caio@workshop <span>~</span> %</span>
-        {cmds.map((c, i) => (
-          <span class="twc" style={`--n:${c.length}; animation-duration:${cmds.length * period}s; animation-delay:${2.2 + i * period}s`}>{c}</span>
-        ))}
-        <span class="static">{cmds[Math.min(2, cmds.length - 1)]}</span>
-        <span class="caret">▋</span>
+      <div class="ln loop" style="--d:2.2s" aria-hidden="true" data-typing={JSON.stringify(cmds)}>
+        <!-- Invisible copies of every command keep room for the longest one, so nothing below moves. -->
+        {cmds.map((c) => <div class="ghost"><span class="prompt">caio@workshop <span>~</span> %</span>{c}</div>)}
+        <div><span class="prompt">caio@workshop <span>~</span> %</span><span data-typed>{cmds[0]}</span><span class="caret">▋</span><span class="rest" data-rest></span></div>
       </div>
       <div class="ln cmds" style="--d:2.6s">
         <a href="#experience" class="cmdb primary">./see-my-work</a>
@@ -59,7 +52,9 @@ const isLink = (s: string) => s && !s.startsWith('[');
   </div>
 </header>
 
-<Fragment set:html={`<style>${kf}</style>`} />
+<script>
+  import '../scripts/typing';
+</script>
 
 <style>
   .hero { position: relative; max-width: var(--wrap); margin: 0 auto; padding: 72px 32px 96px; display: flex; flex-wrap: wrap; align-items: center; gap: 72px; }
@@ -70,7 +65,6 @@ const isLink = (s: string) => s && !s.startsWith('[');
   .meta div { display: flex; flex-direction: column; gap: 2px; }
   .meta strong { font-family: var(--f-display); font-size: 20px; color: #fff; }
   .meta span { font-size: 14px; color: #bdbdbd; }
-  .single { font-size: 11px !important; font-weight: 700; letter-spacing: 0.1em; color: #141414 !important; background: var(--orange); padding: 4px 8px; }
   .bar { height: 4px; background: #3a3a3a; margin: 0 4px; }
   .bar span { display: block; width: 62%; height: 4px; background: var(--orange); }
   .times { display: flex; justify-content: space-between; font-size: 12px; color: #bdbdbd; padding: 0 4px; margin-top: -8px; }
@@ -86,11 +80,11 @@ const isLink = (s: string) => s && !s.startsWith('[');
   .build { font-family: var(--f-mono); font-size: 24px; color: var(--orange); }
   .now { font-family: var(--f-mono); font-size: 16px; line-height: 1.6; color: #bdbdbd; }
   .now span { color: #fff; }
-  .loop { font-family: var(--f-mono); font-size: 18px; color: #ededed; margin-top: 10px; white-space: nowrap; overflow: hidden; }
+  .loop { font-family: var(--f-mono); font-size: 18px; color: #ededed; line-height: 1.5; margin-top: 10px; display: grid; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .loop > div { grid-area: 1 / 1; min-width: 0; }
+  .ghost, .rest { visibility: hidden; }
   .loop .prompt { font-size: inherit; margin-right: 0.5ch; }
-  .twc { display: inline-block; overflow: hidden; white-space: pre; vertical-align: bottom; width: 0; animation-name: tw; animation-iteration-count: infinite; animation-timing-function: steps(var(--n)); animation-fill-mode: both; }
-  .static { display: none; }
-  .caret { color: var(--orange); animation: blink 1s steps(1) infinite; }
+  .caret { position: absolute; color: var(--orange); animation: blink 1s steps(1) infinite; }
   .cmds { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
   .cmdb { font-family: var(--f-mono); font-size: 15px; padding: 9px 14px; border: 1.5px solid #5c5c5c; color: #ededed; transition: background 0.2s, color 0.2s, border-color 0.2s; }
   .cmdb.primary, .cmdb:hover { background: var(--orange); color: #141414; border-color: var(--orange); text-decoration: none; }
@@ -110,8 +104,6 @@ const isLink = (s: string) => s && !s.startsWith('[');
   }
   @media (prefers-reduced-motion: reduce) {
     .ty, .ln { animation: none; clip-path: none; opacity: 1; }
-    .twc { display: none; }
-    .static { display: inline; }
     .caret { animation: none; }
   }
 </style>

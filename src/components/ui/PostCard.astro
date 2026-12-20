@@ -1,19 +1,12 @@
 ---
-import { Image } from 'astro:assets';
-import type { CollectionEntry } from 'astro:content';
-import { postDate } from '../../lib/format';
-
-interface Props { post: CollectionEntry<'blog'>; }
-const { post } = Astro.props;
-const d = post.data;
+// A blog card. The Go server repeats this markup once per post, filling the
+// @@TOKENS@@ from Postgres (api/pages.go). COVER is an <img> or a placeholder.
 ---
 
-<a class="post" href={`/blog/${post.id}/`}>
-  <div class="ph">
-    {d.cover ? <Image src={d.cover} alt={d.coverAlt ?? ''} widths={[400, 800]} sizes="(max-width: 760px) 90vw, 320px" /> : <span>Post photo</span>}
-  </div>
-  <span class="date">{postDate(d.date)}{d.draft && ' · DRAFT'}</span>
-  <span class="title">{d.title}</span>
+<a class="post" href="@@HREF@@">
+  <div class="ph">@@COVER@@</div>
+  <span class="date">@@DATE@@</span>
+  <span class="title">@@TITLE@@</span>
 </a>
 
 <style>

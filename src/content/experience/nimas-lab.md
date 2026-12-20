@@ -1,10 +1,11 @@
 ---
-order: 6
-company: Nima's Lab
+order: 1
+company: AIMS Lab
 role: AI Security Researcher
-start: "[YEAR]"
-end: "[YEAR]"
-label: ["NIMA'S", LAB]
+start: AUG 2026
+end: now
+logo: ../../assets/logos/aims.png
+label: ["AIMS", LAB]
 tilt: -3.5
 oneLiner: "[One line: the research question.]"
 tags: [AI, SECURITY]

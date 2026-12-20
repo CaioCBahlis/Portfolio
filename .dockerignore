@@ -1,0 +1,7 @@
+.git
+.env
+.env.*
+.astro
+dist
+node_modules
+api/tmp

@@ -1,0 +1,143 @@
+---
+// The visitors' playlist under Music (design T1): a cassette labelled
+// VISITORS' MIX with the song count, a big ADD button that opens the search,
+// and the tracklist beside it. scripts/playlist.ts drives the data-pl-* hooks.
+---
+
+<div class="pl" data-pl>
+  <div class="lbl"><span>Visitors' playlist</span><em>add a song, everyone can hear it</em></div>
+  <div class="cols">
+    <div class="pick">
+      <div class="tape" aria-hidden="true">
+        <div class="lab">
+          <div class="stripe" />
+          <strong>VISITORS' MIX · VOL. 01</strong>
+          <span class="sub">recorded by everyone who stopped by · <span data-pl-count>…</span></span>
+          <div class="reels"><span class="reel" /><span class="win" /><span class="reel" /></div>
+        </div>
+        <div class="side"><span>SIDE A</span><span>C-90 · HOMELAB</span></div>
+      </div>
+
+      <button type="button" class="cta" data-pl-open aria-controls="pl-panel" aria-expanded="false">
+        <span class="plus" aria-hidden="true">+</span>ADD A SONG TO THE TAPE
+      </button>
+      <p class="sub-cta" data-pl-note>anyone can add one · it lands on my Spotify</p>
+
+      <div class="panel" id="pl-panel" data-pl-panel hidden>
+        <form class="find" data-pl-search role="search">
+          <label><span class="visually-hidden">Search Spotify for a song</span><input name="q" type="search" placeholder="Start typing a song or artist…" maxlength="80" autocomplete="off" enterkeyhint="search" /></label>
+          <span class="spin" aria-hidden="true" />
+        </form>
+        <ul class="results" data-pl-results aria-label="Search results" />
+        <label class="by"><span aria-hidden="true">signed,</span><span class="visually-hidden">Your name (optional)</span><input data-pl-by placeholder="your name" maxlength="40" autocomplete="nickname" /><span class="opt" aria-hidden="true">(optional)</span></label>
+      </div>
+      <p class="status" role="status" data-pl-status />
+    </div>
+
+    <div class="added">
+      <div class="head"><span>Tracklist</span><a data-pl-link hidden>OPEN ON SPOTIFY ↗</a></div>
+      <ol class="songs" data-pl-songs />
+      <p class="empty" data-pl-empty>Loading the tape…</p>
+      <button type="button" class="older" data-pl-older hidden>LOAD OLDER</button>
+    </div>
+  </div>
+  <template data-pl-song>
+    <li>
+      <span class="n" data-n />
+      <span class="cover" aria-hidden="true" data-cover><span /></span>
+      <span class="meta"><a data-title target="_blank" rel="noopener" /><span class="artist" data-artist /></span>
+      <span class="who"><span data-who /><span class="when" data-when /></span>
+    </li>
+  </template>
+</div>
+
+<script>
+  import '../scripts/playlist';
+</script>
+
+<style>
+  .pl { margin-top: 0; padding-top: 16px; border-top: 2px dashed var(--line); }
+  [hidden] { display: none !important; }
+  .lbl { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .lbl span { font-family: var(--f-mono); font-size: 15px; text-transform: uppercase; letter-spacing: 0.1em; }
+  .lbl em { font-family: var(--f-hand); font-style: normal; font-size: 20px; color: var(--muted); }
+  .cols { display: flex; flex-wrap: wrap; gap: 40px; margin-top: 12px; align-items: flex-start; }
+  .pick { flex: 0 1 460px; min-width: 260px; display: flex; flex-direction: column; gap: 14px; }
+  .added { flex: 1 1 420px; min-width: 260px; display: flex; flex-direction: column; gap: 6px; }
+
+  /* The cassette. */
+  .tape { background: #141414; border-radius: 14px; padding: 18px; box-shadow: 8px 8px 0 var(--orange); }
+  .lab { background: #f4efe6; color: #141414; border-radius: 6px; padding: 12px 16px 70px; position: relative; display: flex; flex-direction: column; gap: 2px; overflow: hidden; }
+  .stripe { height: 10px; background: repeating-linear-gradient(90deg, var(--orange) 0 40px, #141414 40px 44px); margin: -12px -16px 10px; }
+  .lab strong { font-family: var(--f-display); font-size: 26px; line-height: 1.15; }
+  .sub { font-family: var(--f-hand); font-size: 22px; color: #5c5c5c; line-height: 1.15; }
+  .reels { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); width: min(290px, 82%); height: 50px; background: #2b2b2b; border-radius: 25px; display: flex; align-items: center; padding: 0 8px; }
+  .reel { width: 36px; height: 36px; flex: none; border-radius: 50%; background: radial-gradient(circle, #2b2b2b 0 22%, #f4efe6 23% 34%, #2b2b2b 35% 46%, #8a8a8a 47% 100%), conic-gradient(from 0deg, transparent 0 80deg, rgba(0, 0, 0, 0.25) 80deg 100deg, transparent 100deg 200deg, rgba(0, 0, 0, 0.25) 200deg 220deg, transparent 220deg); }
+  .win { flex: 1; margin: 0 12px; height: 22px; background: #5a3c2c; border-radius: 4px; }
+  .side { display: flex; justify-content: space-between; color: #fff; font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.2em; margin-top: 10px; }
+  [data-playing] .reel, [data-searching] .reel { animation: spin 2.4s linear infinite; }
+
+  /* The big button: pressable, so it reads as one. */
+  .cta { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 10px; background: var(--orange); color: #141414; font-family: var(--f-mono); font-size: 19px; letter-spacing: 0.18em; padding: 18px; border: 2px solid #141414; box-shadow: 6px 6px 0 #141414; cursor: pointer; transition: transform 0.08s, box-shadow 0.08s; }
+  .cta:hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 #141414; }
+  .cta:active { transform: translate(4px, 4px); box-shadow: 2px 2px 0 #141414; }
+  .plus { width: 32px; height: 32px; flex: none; border-radius: 50%; background: #141414; color: var(--orange); display: flex; align-items: center; justify-content: center; font-size: 22px; letter-spacing: 0; }
+  .sub-cta { margin: -4px 0 0; text-align: center; font-family: var(--f-hand); font-size: 21px; color: var(--muted); }
+
+  /* The search it opens. */
+  .panel { display: flex; flex-direction: column; gap: 12px; margin-top: 6px; }
+  .find { position: relative; display: flex; }
+  .find label { flex: 1; }
+  input { width: 100%; font: inherit; font-size: 16px; padding: 12px 40px 12px 14px; border: 2px solid #141414; background: #fff; color: #141414; border-radius: 0; }
+  .find input { box-shadow: 6px 6px 0 var(--orange); }
+  input::-webkit-search-cancel-button { display: none; }
+  .spin { position: absolute; right: 14px; top: 50%; width: 14px; height: 14px; margin-top: -7px; border: 2px solid #141414; border-right-color: transparent; border-radius: 50%; opacity: 0; pointer-events: none; }
+  [data-searching] .spin { opacity: 1; animation: spin 0.7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .results { list-style: none; margin: 4px 0 0; padding: 0; border: 2px solid #141414; background: #fff; color: #141414; }
+  .results:empty { display: none; }
+  .results :global(li) { padding: 8px 10px; border-bottom: 1px solid #e4e4e4; }
+  .results :global(li:last-child) { border-bottom: 0; }
+  .results :global(li:hover) { background: #fff3ec; }
+  .results :global(.who), .results :global(.n) { display: none; }
+  .results :global(button), .older { background: #141414; color: #fff; border: 2px solid #141414; padding: 8px 12px; flex: none; cursor: pointer; font-family: var(--f-mono); font-size: 13px; letter-spacing: 0.14em; }
+  .results :global(button:disabled) { cursor: default; }
+  .results :global(button[data-done]) { background: var(--orange); border-color: var(--orange); color: #141414; }
+  .by { display: flex; align-items: center; gap: 10px; font-family: var(--f-hand); font-size: 22px; color: var(--muted); }
+  .by input { width: 180px; border: 0; border-bottom: 2px dashed var(--muted); padding: 2px 4px; font-family: var(--f-hand); font-size: 22px; background: transparent; color: var(--fg); box-shadow: none; }
+  .opt { font-size: 18px; }
+
+  /* Rows, in the results and the tracklist. */
+  .results :global(li), .songs :global(li) { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .cover { width: 44px; height: 44px; flex: none; background: #2b2b2b center / cover; display: flex; align-items: center; justify-content: center; clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%); }
+  .cover > span { width: 60%; height: 60%; border-radius: 50%; background: radial-gradient(circle, var(--orange) 0 18%, #141414 19% 100%); }
+  .meta { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.25; }
+  .meta a { font-weight: 700; color: inherit; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .meta a[href]:hover { text-decoration: underline; }
+  .artist { font-size: 14px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .who { font-family: var(--f-hand); font-size: 20px; line-height: 1; color: var(--muted); text-align: right; flex: none; }
+  .who [data-who]:not(:empty) + .when:not(:empty)::before { content: ' · '; }
+
+  .head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .head > span { font-family: var(--f-display); font-weight: 700; font-size: 22px; text-transform: uppercase; }
+  .head a { font-family: var(--f-mono); font-size: 13px; letter-spacing: 0.12em; color: inherit; }
+  .songs { list-style: none; margin: 0; padding: 0; }
+  .songs :global(li) { padding: 10px 6px; border-bottom: 1px dashed #cfcfcf; }
+  .songs :global(li[data-new]) { background: #fff3ec; }
+  .songs :global(.n) { width: 28px; flex: none; font-family: var(--f-mono); font-size: 18px; color: var(--orange); }
+  .status { margin: 0; font-size: 14px; color: var(--body); }
+  .status:empty { display: none; }
+  .status[data-error] { color: #b00020; }
+  .empty { margin: 0; font-family: var(--f-hand); font-size: 24px; }
+  .older { align-self: flex-start; margin-top: 8px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-searching] .spin, [data-playing] .reel, [data-searching] .reel { animation: none; }
+    .cta { transition: none; }
+  }
+  @media (max-width: 760px) {
+    .cols { gap: 36px; }
+    .cta { font-size: 16px; letter-spacing: 0.12em; }
+    .songs :global(.who) { font-size: 17px; max-width: 34%; }
+  }
+</style>

@@ -1,37 +1,51 @@
 ---
-import { Image } from 'astro:assets';
-import type { ImageMetadata } from 'astro';
-import { getCollection } from 'astro:content';
 import SectionHead from './ui/SectionHead.astro';
 
-const files = import.meta.glob<{ default: ImageMetadata }>('../assets/photos/*.{jpg,jpeg,png,webp,avif}', { eager: true });
-const byName = new Map(Object.entries(files).map(([path, mod]) => [path.split('/').pop()!, mod.default]));
-const photos = await getCollection('photos');
-const tapes = [6, -4, 3, -6];
+// The wall is filled in by the Go server from Postgres (api/pages.go), so new
+// photos appear without a rebuild. Each @@NAME@@ below is a placeholder, and
+// the markup between @@PHOTOS@@ and @@/PHOTOS@@ is repeated once per photo.
+interface Props { all?: boolean }
+const { all = false } = Astro.props;
 ---
 
 <section id="photos" class="s-orange" aria-labelledby="photos-title">
   <div class="wrap">
-    <SectionHead number="04" kicker="pinned up" title="Photos" note="(taped to the wall)" id="photos-title" />
+    <SectionHead number="04" kicker={all ? 'the whole wall' : 'pinned up'} title={all ? 'Photo gallery' : 'Photos'} note={all ? '(@@COUNT@@ photos)' : '(taped to the wall)'} id="photos-title" />
     <div class="rail" aria-hidden="true">{Array.from({ length: 6 }, () => <span />)}</div>
     <ul class="wall">
-      {
-        photos.map((p, i) => {
-          const img = p.data.file ? byName.get(p.data.file) : undefined;
-          return (
-            <li class="pol" style={`--t:${p.data.tilt}deg; --tape:${tapes[i % tapes.length]}deg`}>
-              <span class="tape" aria-hidden="true" />
-              <figure>
-                {img ? <Image src={img} alt={p.data.alt ?? p.data.caption} widths={[300, 600]} sizes="(max-width: 760px) 45vw, 230px" /> : <span class="ph">Photo</span>}
-                <figcaption>{p.data.caption}</figcaption>
-              </figure>
-            </li>
-          );
-        })
-      }
+      @@PHOTOS@@
+      <li class="pol" style="--t:@@TILT@@deg; --tape:@@TAPE@@deg">
+        <span class="tape" aria-hidden="true" />
+        <button type="button" class="open" data-open="photo-@@ID@@" aria-haspopup="dialog" aria-label="Open photo: @@CAPTION@@">
+          <figure>
+            <img src="@@THUMB@@" alt="@@ALT@@" width="600" height="600" loading="lazy" decoding="async" />
+            <figcaption>@@CAPTION@@</figcaption>
+          </figure>
+        </button>
+      </li>
+      @@/PHOTOS@@
     </ul>
+    {
+      all ? (
+        <p class="more"><a href="/#photos">← Back to the site</a></p>
+      ) : (
+        <p class="more"><a href="/photos/">View photo gallery (@@COUNT@@) →</a></p>
+      )
+    }
   </div>
 </section>
+
+@@DIALOGS@@
+<dialog id="photo-@@ID@@" data-hash class="sheet lightbox" aria-labelledby="photo-@@ID@@-t">
+  <button class="sheet-close" data-close>✕ CLOSE</button>
+  <div class="lb-card">
+    <img src="@@SRC@@" alt="@@ALT@@" loading="lazy" decoding="async" />
+    <h3 id="photo-@@ID@@-t">@@CAPTION@@</h3>
+    @@IF:DESC@@<p class="desc">@@DESC@@</p>@@/IF:DESC@@
+    @@IF:NOTE@@<p class="note">@@NOTE@@</p>@@/IF:NOTE@@
+  </div>
+</dialog>
+@@/DIALOGS@@
 
 <style>
   .rail { height: 6px; background: #141414; border-radius: 3px; box-shadow: 0 2px 0 rgba(255, 255, 255, 0.35); display: flex; justify-content: space-between; padding: 0 8px; }
@@ -40,8 +54,19 @@ const tapes = [6, -4, 3, -6];
   .pol { position: relative; background: #fff; padding: 12px 12px 14px; box-shadow: 4px 6px 0 rgba(20, 20, 20, 0.85); transform: rotate(var(--t)); transition: transform 0.25s; }
   .pol:hover { transform: rotate(0) translateY(-4px); }
   .tape { position: absolute; top: -12px; left: 30%; width: 86px; height: 24px; background: rgba(255, 255, 255, 0.55); border: 1px solid rgba(20, 20, 20, 0.12); transform: rotate(var(--tape)); }
+  .open { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: zoom-in; text-align: inherit; }
+  .open:focus-visible { outline: 3px solid #141414; outline-offset: 4px; }
   figure { margin: 0; display: flex; flex-direction: column; gap: 8px; }
-  figure :global(img), .ph { width: 100%; aspect-ratio: 1; object-fit: cover; display: flex; align-items: center; justify-content: center; background: #e4e4e4; color: #5c5c5c; font-size: 13px; }
+  figure :global(img), .ph { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; display: flex; align-items: center; justify-content: center; background: #e4e4e4; color: #5c5c5c; font-size: 13px; }
   figcaption { font-family: var(--f-hand); font-size: 22px; color: #141414; text-align: center; }
+  .more { margin: 26px 0 0; text-align: center; font-family: var(--f-mono); font-size: 14px; letter-spacing: 0.15em; text-transform: uppercase; }
+  .more a { color: #141414; border: 2px solid #141414; padding: 10px 18px; display: inline-block; text-decoration: none; background: #fff; box-shadow: 3px 4px 0 #141414; }
+  .more a:hover, .more a:focus-visible { transform: translate(-1px, -1px); box-shadow: 4px 5px 0 #141414; }
+  .lightbox { width: min(820px, calc(100vw - 32px)); }
+  .lb-card { clear: both; background: #fff; color: #141414; padding: 18px 18px 26px; box-shadow: 6px 8px 0 rgba(0, 0, 0, 0.5); transform: rotate(-0.8deg); }
+  .lb-card :global(img) { display: block; width: 100%; height: auto; max-height: 56dvh; object-fit: contain; background: #ece8e1; }
+  .lb-card h3 { margin: 16px 0 4px; font-family: var(--f-hand); font-size: 32px; font-weight: 700; }
+  .lb-card .desc { margin: 0; font-size: 16px; line-height: 1.5; color: #3a3a3a; }
+  .lb-card .note { margin: 18px 0 0; font-family: var(--f-hand); font-size: 28px; line-height: 1.25; color: #1f3a8a; transform: rotate(-1.5deg); }
   @media (max-width: 760px) { .wall { grid-template-columns: repeat(2, 1fr); gap: 18px; } }
 </style>
