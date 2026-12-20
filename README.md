@@ -111,10 +111,4 @@ empty or still in brackets are not rendered as links.
 - Not checked in a real browser yet, and no Lighthouse run.
 - Deploy (Cloudflare Pages) isn't set up.
 
-## Open questions from the plan
 
-- Domain.
-- Whether the Rockstar logo and the "credited in GTA VI" plaque are fine under the NDA
-  (see the comment in `src/content/experience/rockstar-games.md`).
-- Spotify Premium for the now-playing API.
-- Cloudflare Pages for the site plus the homelab API through a Cloudflare Tunnel.
