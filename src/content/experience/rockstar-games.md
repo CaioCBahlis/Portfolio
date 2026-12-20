@@ -11,7 +11,7 @@ disc: silver
 accent: orange
 featured: true
 # Open question in the plan: check the NDA before this plaque and the logo go live.
-plaque: { presentedTo: "PRESENTED TO [NAME]", line: "CREDITED IN GTA VI" }
+plaque: { presentedTo: "PRESENTED TO CAIO BAHLIS", line: "CREDITED IN GTA VI" }
 tilt: 2
 oneLiner: "[One line: what you automated and for whom.]"
 tags: [SECURITY, "[TECH]"]
